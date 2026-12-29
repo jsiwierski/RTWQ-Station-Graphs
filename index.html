@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>RTWQ GitHub Proof of Concept — KiWIS browser access test</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#17202a; --muted:#5b6b7a; --line:#d8e0e8;
+  --ok:#137333; --ok-bg:#e6f4ea; --bad:#b3261e; --bad-bg:#fce8e6; --warn:#8a5a00; --warn-bg:#fef7e0;
+  --accent:#0b57d0; --chip:#eef2f6; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10161d;--card:#18212c;--ink:#e8eef4;--muted:#9fb0c0;--line:#2b3a49;--ok:#7dd79a;--ok-bg:#123524;--bad:#f2b8b5;--bad-bg:#3d1714;--warn:#f5c86b;--warn-bg:#3a2c08;--accent:#8ab4f8;--chip:#222f3d}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main{max-width:1080px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.45rem;line-height:1.25;margin:6px 0 8px}
+h2{font-size:1.05rem;margin:0 0 10px}
+p{margin:0 0 10px}
+.small{font-size:.86rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+#verdict{border-radius:14px;padding:16px;margin:14px 0;border:1px solid var(--line);background:var(--warn-bg);color:var(--warn);font-weight:650;font-size:1.05rem}
+#verdict.ok{background:var(--ok-bg);color:var(--ok)}
+#verdict.bad{background:var(--bad-bg);color:var(--bad)}
+#verdict .sub{display:block;font-weight:400;font-size:.88rem;margin-top:4px}
+ol{margin:6px 0 10px;padding-left:22px}
+code{font-family:var(--mono);font-size:.85em;background:var(--chip);padding:1px 5px;border-radius:5px;word-break:break-all}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);font-weight:600}
+select,button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+@media (prefers-color-scheme:dark){button.primary{color:#0b1526}}
+button:disabled{opacity:.55;cursor:wait}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:56px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:650}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#0b1526}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--muted);font-size:.9rem}
+.chip .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+.chip[aria-pressed="true"]{color:var(--ink);font-weight:650;border-color:currentColor;background:var(--card)}
+#chartWrap{position:relative;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px}
+canvas{display:block;width:100%;height:360px;touch-action:pan-y}
+@media (max-width:640px){canvas{height:300px}}
+#tooltip{position:absolute;pointer-events:none;background:rgba(20,28,38,.94);color:#fff;border-radius:8px;padding:8px 10px;font-size:.8rem;line-height:1.45;display:none;max-width:250px;z-index:2}
+#tooltip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.85rem;color:var(--muted)}
+.legend .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;border:1px solid rgba(0,0,0,.25)}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.78rem;font-weight:650}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.wait{background:var(--warn-bg);color:var(--warn)}
+#log{font-family:var(--mono);font-size:.78rem;line-height:1.55;white-space:pre-wrap;word-break:break-all;background:var(--chip);border-radius:10px;padding:12px;max-height:340px;overflow:auto}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:.92rem;margin-bottom:12px}
+.kv dt{color:var(--muted);font-weight:600}.kv dd{margin:0;word-break:break-all}
+@media (max-width:640px){
+  .kv{grid-template-columns:1fr;gap:0}.kv dd{margin-bottom:8px}
+  table{font-size:.84rem} th,td{padding:6px 5px}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Can a GitHub Pages page read CVC KiWIS directly?</h1>
+  <p>This single self-contained file is the proof of concept. It has no server, no proxy, and no external libraries — your browser fetches live data straight from <code>waterinfo.cvc.ca</code> (KiWIS) and, secondarily, from Environment and Climate Change Canada's GeoMet service. If the fetch below succeeds, the browser was allowed to read the response cross-origin.</p>
+
+  <div id="verdict" role="status">Testing direct browser access to KiWIS…<span class="sub">Fetching Fletchers, last 24 hours, from this page's origin.</span></div>
+
+  <section class="card" aria-label="How to run the decisive GitHub test">
+    <h2>Run the decisive test on GitHub Pages</h2>
+    <ol>
+      <li>Download this file with the button below (or save the page source) as <code>index.html</code>.</li>
+      <li>Put it in a GitHub repository and enable <strong>Settings → Pages</strong> for that repo.</li>
+      <li>Open the resulting <code>https://&lt;you&gt;.github.io/&lt;repo&gt;/</code> URL and read the verdict at the top.</li>
+    </ol>
+    <p class="small">A green verdict here proves direct access works from <em>this</em> origin. It does not by itself prove github.io is allowed — if KiWIS ever used an origin allowlist, only the github.io test would reveal it. That test is decisive: green there means the full dashboard can be a static site with no proxy; blocked there means a tiny proxy (e.g. a free Cloudflare Worker) would be needed.</p>
+    <button id="downloadBtn" type="button">Download this page as index.html</button>
+  </section>
+
+  <section class="card" aria-label="Live station graph">
+    <h2>Live graph — fetched directly by your browser</h2>
+    <div class="controls">
+      <label class="field">Station
+        <select id="stationSel"></select>
+      </label>
+      <div class="field"><span style="font-size:.82rem;color:var(--muted);font-weight:600">Range</span>
+        <div class="seg" id="rangeSeg" role="group" aria-label="Time range">
+          <button type="button" data-hours="24" aria-pressed="true">24 h</button>
+          <button type="button" data-hours="168" aria-pressed="false">7 d</button>
+          <button type="button" data-hours="720" aria-pressed="false">30 d</button>
+        </div>
+      </div>
+      <button id="refreshBtn" class="primary" type="button">Fetch again</button>
+    </div>
+    <div class="chips" id="paramChips" role="group" aria-label="Parameters"></div>
+    <div id="chartWrap">
+      <canvas id="chart" aria-label="Line graph of selected parameters"></canvas>
+      <div id="tooltip"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="small" id="chartNote" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card" aria-label="Latest values">
+    <h2>Latest values <span class="small" id="latestStation"></span></h2>
+    <table>
+      <thead><tr><th>Parameter</th><th class="num">Latest</th><th>At (America/Toronto)</th><th class="num hide-sm">Points</th></tr></thead>
+      <tbody id="latestBody"><tr><td colspan="4" class="small">Waiting for first fetch…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card" aria-label="Diagnostics">
+    <h2>Diagnostics — the point of this page</h2>
+    <dl class="kv">
+      <dt>Page origin</dt><dd id="originOut">—</dd>
+      <dt>KiWIS endpoint</dt><dd>https://waterinfo.cvc.ca/KiWIS/KiWIS (datasource=0, getTimeseriesValues, JSON)</dd>
+      <dt>ECCC endpoint</dt><dd>https://api.weather.gc.ca/collections/climate-daily/items (Pearson, climate ID 6158731)</dd>
+    </dl>
+    <div class="controls" style="margin-bottom:12px">
+      <button id="testAllBtn" class="primary" type="button">Test all 13 stations</button>
+      <button id="testEcccBtn" type="button">Test ECCC GeoMet</button>
+    </div>
+    <div id="allWrap" hidden>
+      <table>
+        <thead><tr><th>Station</th><th>Result</th><th class="num">Time</th><th class="num hide-sm">Points</th><th class="hide-sm">Latest reading</th></tr></thead>
+        <tbody id="allBody"></tbody>
+      </table>
+      <p class="small" id="allSummary" style="margin-top:8px"></p>
+    </div>
+    <h2 style="margin-top:16px">Fetch log</h2>
+    <div id="log" aria-live="polite"></div>
+    <p class="small" style="margin-top:10px">How to read failures: an <strong>HTTP status</strong> (e.g. 404/500) means the server answered and the browser could read it — not a CORS problem. A <strong>TypeError / “Failed to fetch”</strong> with no status is what a CORS block (or a network failure) looks like from JavaScript; the browser deliberately hides the detail. Timestamps from KiWIS are GMT/UTC and are shown here in America/Toronto.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* RTWQ GitHub proof of concept — one file, no libraries, no proxy.
+   Fetches CVC KiWIS (and ECCC GeoMet) directly from the browser. */
+
+var PARAMS = [
+  {key:"air",   label:"Air temp",       unit:"°C",     color:"#26292e", dec:2},
+  {key:"water", label:"Water temp",     unit:"°C",     color:"#d92d20", dec:2},
+  {key:"turb",  label:"Turbidity",      unit:"NTU",    color:"#a85b0f", dec:1},
+  {key:"level", label:"Water level",    unit:"m",      color:"#2f4fb3", dec:3},
+  {key:"chlor", label:"Chloride",       unit:"mg/L",   color:"#0d9488", dec:1},
+  {key:"cond",  label:"Conductivity",   unit:"µS/cm",  color:"#7c3aed", dec:0},
+  {key:"do",    label:"Dissolved O₂",   unit:"mg/L",   color:"#4da324", dec:2},
+  {key:"ph",    label:"pH",             unit:"pH",     color:"#1493d6", dec:2},
+  {key:"batt",  label:"Battery",        unit:"V",      color:"#93a3ad", dec:2}
+];
+/* ts_ids in PARAMS order: Air|WaterTemp|Turbidity|Level|Chloride|Conductivity|DO|pH|Battery */
+var STATIONS = [
+  ["Erin U1",       [27364010,27554010,27529010,27448010,27388010,27490010,27413010,27470010,27558010]],
+  ["Erin D1",       [26198010,26388010,26363010,26282010,26222010,26324010,26247010,26304010,26392010]],
+  ["CreditHwy10N",  [14505010,14512010,14511010,14508010,14506010,14510010,14507010,14509010,4586010]],
+  ["CreditCataract",[14211010,14218010,14217010,14214010,14212010,14216010,14213010,14215010,4950010]],
+  ["CreditOldDerry",[13286010,13292010,13291010,12317010,13287010,13290010,13288010,13289010,5819010]],
+  ["CreditMGCC",    [13276010,13283010,13282010,12313010,13277010,13280010,13278010,13279010,1699010]],
+  ["Belfountain",   [14519010,14526010,14525010,12567010,14520010,14524010,14521010,14523010,4584010]],
+  ["Silver",        [14527010,14534010,14533010,14530010,14528010,14532010,14529010,14531010,5821010]],
+  ["Huttonville",   [14227010,14233010,14232010,12350010,14228010,14231010,14229010,14230010,4603010]],
+  ["Levi",          [14535010,14541010,14540010,16632010,14536010,14539010,14537010,14538010,5820010]],
+  ["Fletchers",     [14220010,14226010,14225010,12328010,14221010,14224010,14222010,14223010,6163010]],
+  ["Sheridan",      [15047010,15054010,15052010,15053010,15048010,15049010,15050010,15051010,15303010]],
+  ["Cooksville",    [17036010,17017010,16992010,12547010,16857010,16955010,16879010,16936010,17037010]]
+];
+var KIWIS = "https://waterinfo.cvc.ca/KiWIS/KiWIS";
+var state = { station: 10, hours: 24, selected: {turb:true, do:true, ph:true}, series: {}, window: null, busy:false };
+
+function $(id){ return document.getElementById(id); }
+function isoZ(d){ return d.toISOString().replace(/\.\d{3}Z$/, "Z"); }
+var torFmt = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",hour12:true});
+var torDayFmt = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",month:"short",day:"numeric"});
+var torTimeFmt = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",hour:"numeric",minute:"2-digit",hour12:true});
+function fmtTor(ms){ return torFmt.format(new Date(ms)); }
+function trunc(s,n){ return s.length>n ? s.slice(0,n)+"…" : s; }
+
+function logLine(msg){
+  var el = $("log"), t = new Date().toLocaleTimeString("en-CA",{hour12:false});
+  el.textContent += "["+t+"] "+msg+"\n";
+  el.scrollTop = el.scrollHeight;
+}
+
+/* One instrumented fetch: returns {ok, status, ms, bytes, json, errorKind, errorMsg} */
+function probeFetch(label, url){
+  var t0 = performance.now();
+  logLine(label+" → GET "+trunc(url,150));
+  return fetch(url, {method:"GET", headers:{"Accept":"application/json"}}).then(function(res){
+    return res.text().then(function(text){
+      var ms = Math.round(performance.now()-t0);
+      var out = {ok:res.ok, status:res.status, ms:ms, bytes:text.length, json:null, errorKind:null, errorMsg:null};
+      if(!res.ok){ out.errorKind="http"; out.errorMsg="HTTP "+res.status+" "+res.statusText; }
+      try{ out.json = JSON.parse(text); }
+      catch(e){ if(res.ok){ out.ok=false; out.errorKind="parse"; out.errorMsg="Response was not JSON"; } }
+      logLine(label+" ← HTTP "+res.status+" in "+ms+" ms, "+text.length.toLocaleString()+" bytes"+(out.errorKind==="parse"?" (unparseable)":""));
+      return out;
+    });
+  }).catch(function(err){
+    var ms = Math.round(performance.now()-t0);
+    logLine(label+" ← FAILED after "+ms+" ms: "+err.name+": "+err.message+" (no HTTP status — CORS block or network failure)");
+    return {ok:false, status:null, ms:ms, bytes:0, json:null, errorKind:"cors-or-network", errorMsg:err.name+": "+err.message};
+  });
+}
+
+function kiwisUrl(stationIdx, fromMs, toMs){
+  var ids = STATIONS[stationIdx][1].join(",");
+  return KIWIS+"?datasource=0&service=kisters&type=queryServices&request=getTimeseriesValues&format=json"
+       +"&ts_id="+ids+"&from="+isoZ(new Date(fromMs))+"&to="+isoZ(new Date(toMs));
+}
+
+/* KiWIS JSON: [{ts_id, rows, columns, data:[[isoZ, value], ...]}, ...] */
+function parseKiwis(json, stationIdx){
+  var byId = {};
+  (json||[]).forEach(function(s){ byId[String(s.ts_id)] = s.data||[]; });
+  var out = {};
+  PARAMS.forEach(function(p,i){
+    var raw = byId[String(STATIONS[stationIdx][1][i])] || [];
+    out[p.key] = raw.filter(function(r){ return r[1]!==null && isFinite(r[1]); })
+                    .map(function(r){ return [Date.parse(r[0]), +r[1]]; })
+                    .sort(function(a,b){ return a[0]-b[0]; });
+  });
+  return out;
+}
+
+function setVerdict(kind, main, sub){
+  var v = $("verdict");
+  v.className = kind;
+  v.innerHTML = "";
+  v.appendChild(document.createTextNode(main));
+  var s = document.createElement("span"); s.className="sub"; s.textContent = sub; v.appendChild(s);
+}
+
+function loadStation(){
+  if(state.busy) return;
+  state.busy = true; $("refreshBtn").disabled = true;
+  var name = STATIONS[state.station][0];
+  var to = Date.now(), from = to - state.hours*3600*1000;
+  state.window = [from,to];
+  probeFetch("KiWIS "+name+" "+(state.hours===24?"24h":state.hours===168?"7d":"30d"), kiwisUrl(state.station, from, to))
+  .then(function(r){
+    state.busy = false; $("refreshBtn").disabled = false;
+    if(r.ok && Array.isArray(r.json)){
+      state.series = parseKiwis(r.json, state.station);
+      var pts = PARAMS.reduce(function(n,p){ return n + state.series[p.key].length; },0);
+      logLine("Parsed "+pts.toLocaleString()+" points across 9 parameters for "+name+".");
+      setVerdict("ok","✓ Direct browser access works from this origin",
+        "KiWIS answered HTTP "+r.status+" in "+r.ms+" ms ("+r.bytes.toLocaleString()+" bytes, "+pts.toLocaleString()+" points) and the browser let this page read it. Origin: "+location.origin+". The github.io run is still the decisive test.");
+      renderLatest(); drawChart();
+    } else if(r.errorKind==="cors-or-network"){
+      setVerdict("bad","✗ Blocked (likely CORS) — a proxy would be needed",
+        "The fetch failed with no HTTP status ("+r.errorMsg+"). From origin "+location.origin+" the browser could not read KiWIS directly. Check the connection, then re-run; if it persists, plan on a tiny proxy.");
+      renderLatestError(r); drawChart();
+    } else {
+      setVerdict("bad","✗ KiWIS answered with an error — not a CORS block",
+        r.errorMsg+" after "+r.ms+" ms. The server responded and the browser could read the response, so cross-origin access itself is not the problem; check the request or retry.");
+      renderLatestError(r); drawChart();
+    }
+  });
+}
+
+function renderLatest(){
+  var name = STATIONS[state.station][0];
+  $("latestStation").textContent = "— "+name;
+  var rows = PARAMS.map(function(p){
+    var s = state.series[p.key]||[];
+    var last = s[s.length-1];
+    var val = last ? last[1].toFixed(p.dec)+" "+p.unit : "—";
+    var when = last ? fmtTor(last[0]) : "no data in range";
+    return "<tr><td><span class='dot' style='background:"+p.color+"'></span>"+p.label+"</td>"
+         + "<td class='num'><strong>"+val+"</strong></td><td>"+when+"</td>"
+         + "<td class='num hide-sm'>"+s.length.toLocaleString()+"</td></tr>";
+  }).join("");
+  $("latestBody").innerHTML = rows;
+}
+function renderLatestError(r){
+  $("latestStation").textContent = "— "+STATIONS[state.station][0];
+  $("latestBody").innerHTML = "<tr><td colspan='4'>No data: "+r.errorMsg+"</td></tr>";
+}
+
+/* ---------- chart (canvas, no libraries) ---------- */
+function selectedParams(){ return PARAMS.filter(function(p){ return state.selected[p.key]; }); }
+
+function drawChart(){
+  var canvas = $("chart"), wrap = $("chartWrap");
+  var dpr = window.devicePixelRatio||1;
+  var W = wrap.clientWidth, H = canvas.clientHeight;
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  var ctx = canvas.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,W,H);
+  var sel = selectedParams();
+  var legend = $("legend"), note = $("chartNote");
+  if(!state.window){ return; }
+  if(sel.length===0){
+    ctx.fillStyle="#5b6b7a"; ctx.font="14px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Select at least one parameter above.", W/2, H/2);
+    legend.innerHTML=""; note.textContent=""; canvas._geom=null; return;
+  }
+  var single = sel.length===1;
+  var padL=58, padR=14, padT=16, padB=44;
+  var iw=W-padL-padR, ih=H-padT-padB;
+  var t0=state.window[0], t1=state.window[1];
+  var scales={};
+  sel.forEach(function(p){
+    var s=state.series[p.key]||[];
+    var mn=Infinity,mx=-Infinity;
+    s.forEach(function(pt){ if(pt[1]<mn)mn=pt[1]; if(pt[1]>mx)mx=pt[1]; });
+    if(!isFinite(mn)){ mn=0; mx=1; }
+    if(mx-mn < 1e-9){ mx+=0.5; mn-=0.5; }
+    var pad=(mx-mn)*0.08; scales[p.key]={mn:mn-pad,mx:mx+pad,rawMn:mn,rawMx:mx};
+  });
+  function X(t){ return padL + (t-t0)/(t1-t0)*iw; }
+  function Y(p,v){ var sc=scales[p.key]; return padT + (1-(v-sc.mn)/(sc.mx-sc.mn))*ih; }
+
+  /* grid + y axis */
+  ctx.font="11px sans-serif"; ctx.textAlign="right"; ctx.textBaseline="middle";
+  for(var i=0;i<=4;i++){
+    var frac=i/4, y=padT+frac*ih;
+    ctx.strokeStyle="#e3e9ef"; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+iw,y); ctx.stroke();
+    var label;
+    if(single){ var sc=scales[sel[0].key]; label=(sc.mx-frac*(sc.mx-sc.mn)).toFixed(sel[0].dec); }
+    else label=Math.round((1-frac)*100)+"%";
+    ctx.fillStyle="#5b6b7a"; ctx.fillText(label, padL-6, y);
+  }
+  /* y title */
+  ctx.save(); ctx.translate(14,padT+ih/2); ctx.rotate(-Math.PI/2); ctx.textAlign="center";
+  ctx.fillStyle="#33414f"; ctx.font="600 12px sans-serif";
+  ctx.fillText(single ? sel[0].label+" ("+sel[0].unit+")" : "% of each parameter's visible range",0,0);
+  ctx.restore();
+  /* x axis ticks (Toronto) */
+  ctx.textAlign="center"; ctx.textBaseline="top"; ctx.font="11px sans-serif";
+  var nTicks = W<560?4:6;
+  for(var j=0;j<=nTicks;j++){
+    var tt=t0+(t1-t0)*j/nTicks, x=X(tt);
+    ctx.strokeStyle="#e3e9ef"; ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+ih); ctx.stroke();
+    ctx.fillStyle="#5b6b7a";
+    var lbl = state.hours<=24 ? torTimeFmt.format(new Date(tt)) : torDayFmt.format(new Date(tt));
+    if(j===0) ctx.textAlign="left"; else if(j===nTicks) ctx.textAlign="right"; else ctx.textAlign="center";
+    ctx.fillText(lbl,x,padT+ih+6);
+  }
+  ctx.fillStyle="#33414f"; ctx.font="600 12px sans-serif"; ctx.textAlign="center";
+  ctx.fillText("Date/time (America/Toronto) — "+STATIONS[state.station][0], padL+iw/2, H-16);
+
+  /* lines: seamless, break only at true gaps (>3x median cadence) */
+  sel.forEach(function(p){
+    var s=state.series[p.key]||[];
+    if(s.length<2) return;
+    var deltas=[];
+    for(var k=1;k<s.length;k++) deltas.push(s[k][0]-s[k-1][0]);
+    deltas.sort(function(a,b){return a-b;});
+    var med=deltas[Math.floor(deltas.length/2)]||900000;
+    var gapLimit=Math.max(3*med, 45*60*1000);
+    ctx.strokeStyle=p.color; ctx.lineWidth=1.8; ctx.lineJoin="round"; ctx.beginPath();
+    var pen=false;
+    s.forEach(function(pt,idx){
+      if(idx>0 && pt[0]-s[idx-1][0] > gapLimit) pen=false;
+      if(!pen){ ctx.moveTo(X(pt[0]),Y(p,pt[1])); pen=true; }
+      else ctx.lineTo(X(pt[0]),Y(p,pt[1]));
+    });
+    ctx.stroke();
+  });
+  canvas._geom={padL:padL,iw:iw,t0:t0,t1:t1};
+  legend.innerHTML = sel.map(function(p){
+    var sc=scales[p.key], s=state.series[p.key]||[];
+    return "<span><span class='dot' style='background:"+p.color+"'></span>"+p.label
+      +" ("+p.unit+") · range "+sc.rawMn.toFixed(p.dec)+"–"+sc.rawMx.toFixed(p.dec)
+      +" · "+s.length.toLocaleString()+" pts</span>";
+  }).join("");
+  note.textContent = single
+    ? "One parameter selected, so the axis shows real units. Add more parameters and each line scales to its own visible range (legend shows the real range). Lines break only at true data gaps."
+    : "Multiple parameters: each line is scaled to its own visible min–max so shapes can be compared; real ranges are in the legend. Select a single parameter for a real-unit axis. Lines break only at true data gaps.";
+}
+
+/* hover / touch crosshair readout */
+function chartHover(ev){
+  var canvas=$("chart"), tip=$("tooltip"), g=canvas._geom;
+  if(!g) return;
+  var rect=canvas.getBoundingClientRect();
+  var cx=(ev.touches?ev.touches[0].clientX:ev.clientX)-rect.left;
+  if(cx<g.padL||cx>g.padL+g.iw){ tip.style.display="none"; return; }
+  var t=g.t0+(cx-g.padL)/g.iw*(g.t1-g.t0);
+  var lines=["<strong>"+fmtTor(t)+"</strong>"];
+  selectedParams().forEach(function(p){
+    var s=state.series[p.key]||[], best=null,bd=Infinity;
+    for(var i=0;i<s.length;i++){ var d=Math.abs(s[i][0]-t); if(d<bd){bd=d;best=s[i];} }
+    if(best) lines.push("<span class='dot' style='background:"+p.color+"'></span>"+p.label+": <strong>"+best[1].toFixed(p.dec)+" "+p.unit+"</strong>");
+  });
+  tip.innerHTML=lines.join("<br>");
+  tip.style.display="block";
+  var wrapW=$("chartWrap").clientWidth;
+  tip.style.left=Math.min(cx+14, Math.max(4,wrapW-260))+"px";
+  tip.style.top="10px";
+}
+
+/* ---------- test all 13 ---------- */
+function testAll(){
+  var btn=$("testAllBtn"); btn.disabled=true; btn.textContent="Testing…";
+  $("allWrap").hidden=false;
+  var body=$("allBody");
+  body.innerHTML=STATIONS.map(function(s,i){
+    return "<tr id='all-"+i+"'><td>"+s[0]+"</td><td><span class='pill wait'>waiting</span></td><td class='num'>—</td><td class='num hide-sm'>—</td><td class='hide-sm'>—</td></tr>";
+  }).join("");
+  $("allSummary").textContent="";
+  var to=Date.now(), from=to-3*3600*1000, done=0, okCount=0, totalMs=0;
+  logLine("— Test all 13 stations (last 3 h each, one request per station) —");
+  var queue=STATIONS.map(function(_,i){return i;});
+  function finish(){
+    btn.disabled=false; btn.textContent="Test all 13 stations";
+    $("allSummary").textContent=okCount+" of 13 stations answered directly from this origin ("+location.origin+"), average "+Math.round(totalMs/13)+" ms per station.";
+    logLine("— All-stations test done: "+okCount+"/13 OK —");
+  }
+  function next(){
+    if(queue.length===0) return;
+    var i=queue.shift(), name=STATIONS[i][0];
+    var row=$("all-"+i); row.cells[1].innerHTML="<span class='pill wait'>fetching</span>";
+    probeFetch("KiWIS "+name, kiwisUrl(i,from,to)).then(function(r){
+      done++; totalMs+=r.ms;
+      if(r.ok && Array.isArray(r.json)){
+        okCount++;
+        var series=parseKiwis(r.json,i);
+        var pts=PARAMS.reduce(function(n,p){return n+series[p.key].length;},0);
+        var turb=series.turb[series.turb.length-1];
+        row.cells[1].innerHTML="<span class='pill ok'>OK · HTTP "+r.status+"</span>";
+        row.cells[2].textContent=r.ms+" ms";
+        row.cells[3].textContent=pts.toLocaleString();
+        row.cells[4].textContent=turb?("turbidity "+turb[1].toFixed(1)+" NTU at "+fmtTor(turb[0])):"no turbidity in window";
+      } else {
+        row.cells[1].innerHTML="<span class='pill bad'>"+(r.errorKind==="cors-or-network"?"Blocked / network":"HTTP "+r.status)+"</span>";
+        row.cells[2].textContent=r.ms+" ms";
+        row.cells[4].textContent=r.errorMsg;
+      }
+      if(done===13) finish(); else next();
+    });
+  }
+  next(); next(); next(); /* 3 at a time */
+}
+
+/* ---------- ECCC secondary test ---------- */
+function testEccc(){
+  var btn=$("testEcccBtn"); btn.disabled=true;
+  var end=new Date(), start=new Date(Date.now()-14*24*3600*1000);
+  var url="https://api.weather.gc.ca/collections/climate-daily/items?CLIMATE_IDENTIFIER=6158731"
+        +"&datetime="+isoZ(start)+"/"+isoZ(end)+"&limit=20&f=json";
+  probeFetch("ECCC Pearson daily", url).then(function(r){
+    btn.disabled=false;
+    if(r.ok && r.json && r.json.features){
+      var f=r.json.features, last=f[f.length-1];
+      var p=last?last.properties:{};
+      logLine("ECCC OK: "+f.length+" daily records; latest "+(p.LOCAL_DATE||"?").slice(0,10)
+        +" mean temp "+p.MEAN_TEMPERATURE+" °C, precip "+p.TOTAL_PRECIPITATION+" mm (Toronto Pearson Intl, 6158731).");
+    } else {
+      logLine("ECCC failed: "+r.errorMsg);
+    }
+  });
+}
+
+/* ---------- download self as index.html ---------- */
+function downloadSelf(){
+  var clone=document.documentElement.cloneNode(true);
+  var v=clone.querySelector("#verdict");
+  if(v){ v.className=""; v.innerHTML="Testing direct browser access to KiWIS…<span class='sub'>Fetching Fletchers, last 24 hours, from this page's origin.</span>"; }
+  var lg=clone.querySelector("#log"); if(lg) lg.textContent="";
+  var aw=clone.querySelector("#allWrap"); if(aw) aw.hidden=true;
+  var lb=clone.querySelector("#latestBody"); if(lb) lb.innerHTML="<tr><td colspan='4' class='small'>Waiting for first fetch…</td></tr>";
+  var html="<!doctype html>\n"+clone.outerHTML;
+  var blob=new Blob([html],{type:"text/html"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="index.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  logLine("Downloaded this page as index.html — drop it in a repo, enable Pages, open the github.io URL.");
+}
+
+/* ---------- wire up ---------- */
+function init(){
+  $("originOut").textContent=location.origin+(location.protocol==="file:"?" (local file — origin is opaque; GitHub Pages test still recommended)":"");
+  var sel=$("stationSel");
+  STATIONS.forEach(function(s,i){
+    var o=document.createElement("option"); o.value=i; o.textContent=s[0];
+    if(i===state.station) o.selected=true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change",function(){ state.station=+sel.value; loadStation(); });
+  $("rangeSeg").addEventListener("click",function(ev){
+    var b=ev.target.closest("button"); if(!b) return;
+    state.hours=+b.dataset.hours;
+    Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+    loadStation();
+  });
+  var chips=$("paramChips");
+  PARAMS.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip";
+    b.setAttribute("aria-pressed", state.selected[p.key]?"true":"false");
+    b.innerHTML="<span class='dot' style='background:"+p.color+"'></span>"+p.label;
+    b.addEventListener("click",function(){
+      state.selected[p.key]=!state.selected[p.key];
+      b.setAttribute("aria-pressed", state.selected[p.key]?"true":"false");
+      drawChart();
+    });
+    chips.appendChild(b);
+  });
+  $("refreshBtn").addEventListener("click",loadStation);
+  $("testAllBtn").addEventListener("click",testAll);
+  $("testEcccBtn").addEventListener("click",testEccc);
+  $("downloadBtn").addEventListener("click",downloadSelf);
+  var canvas=$("chart");
+  canvas.addEventListener("mousemove",chartHover);
+  canvas.addEventListener("touchmove",chartHover,{passive:true});
+  canvas.addEventListener("mouseleave",function(){ $("tooltip").style.display="none"; });
+  var resizeT;
+  window.addEventListener("resize",function(){ clearTimeout(resizeT); resizeT=setTimeout(drawChart,150); });
+  logLine("Page origin: "+location.origin);
+  logLine("No proxy, no libraries: fetch() goes straight from this browser to waterinfo.cvc.ca.");
+  loadStation();
+  testEccc();
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:#eef3f4;--card:#fff;--ink:#16232a;--mut:#5c6f78;--line:#d4dee2;--acc:#0b5563;--acc2:#0d7a8c;--warn:#b45309;--bad:#b42318;--good:#1a7f37;--chip:#e6eef0;--shadow:0 1px 4px rgba(10,40,50,.12)}
+:root{color-scheme:light dark;--bg:#f2f3f5;--card:#fff;--ink:#1a1d21;--mut:#646b73;--line:#e2e5e9;--acc:#0b5563;--acc2:#0d7a8c;--warn:#b45309;--bad:#b42318;--good:#1a7f37;--chip:#eef1f3;--shadow:0 1px 3px rgba(16,24,32,.06),0 4px 16px rgba(16,24,32,.05)}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1519;--card:#16222a;--ink:#e6eef2;--mut:#93a7b1;--line:#2a3a43;--acc:#35b6cc;--acc2:#2a93a8;--chip:#1d2e38;--shadow:none}}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 a{color:var(--acc2)}button,select,input{font:inherit;color:inherit}
@@ -29,7 +29,7 @@ header.top .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(25
 nav.tabs{position:sticky;top:0;z-index:1200;display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 8px;overflow-x:auto}
 nav.tabs button{flex:1;border:0;background:transparent;padding:9px 6px;font-size:14px;border-radius:9px;cursor:pointer;white-space:nowrap;font-weight:600;color:var(--mut);min-height:40px}
 nav.tabs button.on{background:var(--acc);color:#fff}
-main{max-width:1320px;margin:0 auto;padding:12px 12px 50px}
+main{max-width:1120px;margin:0 auto;padding:12px 12px 50px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:var(--shadow)}
 .card h2{margin:0 0 4px;font-size:17px}.card h3{margin:14px 0 6px;font-size:15px}
 .sub{color:var(--mut);font-size:13px;margin:0 0 10px}
@@ -51,7 +51,7 @@ th:first-child,td:first-child{text-align:left}
 .matrix tbody tr{cursor:pointer}.matrix tbody tr:hover{background:var(--chip)}
 .matrix tr.sel{background:var(--chip);font-weight:600}
 .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.st-ok{color:var(--good)}.st-warn{color:var(--warn);font-weight:700}.st-bad{color:var(--bad);font-weight:700}.st-mut{color:var(--mut)}
+.st-mut{color:var(--mut)}
 .age{font-size:11px;color:var(--mut);display:block;font-weight:400}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
 .scard{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:var(--card)}
@@ -65,8 +65,6 @@ canvas.chart{width:100%;height:430px;display:block;border:1px solid var(--line);
 .legend .sw{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
 .legend .box{display:inline-block;width:22px;height:12px;vertical-align:middle;margin-right:5px;border:1.5px solid}
 .readout{font-size:13px;background:var(--chip);border-radius:9px;padding:8px 11px;min-height:38px}
-.flag{border-left:4px solid var(--warn);padding:7px 11px;margin:7px 0;background:var(--chip);border-radius:0 9px 9px 0;font-size:13.5px}
-.flag.bad{border-color:var(--bad)}.flag.good{border-color:var(--good)}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:36px}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swrow{display:flex;align-items:center;gap:7px;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:5px 8px}
@@ -82,7 +80,7 @@ input[type=color]{width:38px;height:32px;border:0;background:none;padding:0;curs
 .bar-row{display:grid;grid-template-columns:minmax(110px,220px) 1fr 120px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
 .bar-track{background:var(--chip);border-radius:5px;height:16px}
 .bar-fill{height:100%;border-radius:5px;background:var(--acc2)}
-footer{color:var(--mut);font-size:12.5px;max-width:1320px;margin:0 auto;padding:0 14px 40px}
+footer{color:var(--mut);font-size:12.5px;max-width:1120px;margin:0 auto;padding:0 14px 40px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#102a33;color:#fff;padding:10px 16px;border-radius:10px;z-index:3000;box-shadow:0 4px 18px rgba(0,0,0,.35);font-size:14px;max-width:92vw;text-align:center}
 .hidden{display:none!important}
 .gradbar{height:14px;border-radius:6px;border:1px solid var(--line);margin:4px 0}
@@ -93,6 +91,20 @@ small.note{color:var(--mut)}
 .ranked{columns:2;column-gap:28px;font-size:13.5px}
 @media(max-width:700px){.ranked{columns:1}}
 .ranked div{break-inside:avoid;padding:3px 0;border-bottom:1px dotted var(--line);display:flex;justify-content:space-between;gap:10px}
+
+/* Desktop: centered Muse-style column instead of edge-to-edge stretch.
+   Mobile (<761px) keeps the full-width layout unchanged. */
+@media(min-width:761px){
+ body{padding-top:24px}
+ header.top,nav.tabs,main,footer{width:min(1120px,calc(100% - 48px));margin-left:auto;margin-right:auto}
+ header.top{border-radius:18px;padding:20px 24px 16px;box-shadow:var(--shadow)}
+ header.top h1{font-size:22px;letter-spacing:-.01em}
+ nav.tabs{top:12px;margin-top:14px;border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--shadow)}
+ nav.tabs button{border-radius:999px;padding:8px 6px}
+ main{padding:16px 0 44px}
+ .card{border-radius:16px;padding:18px 20px;margin-bottom:16px}
+ footer{padding:0 4px 44px}
+}
 </style>
 </head>
 <body>
@@ -112,7 +124,7 @@ small.note{color:var(--mut)}
 </nav>
 <main id="main"></main>
 <footer>
- <p>Data: Credit Valley Conservation KiWIS (waterinfo.cvc.ca), read directly by your browser; WISKI/KiWIS is the system of record — this page only reads. ECCC reference data: Environment and Climate Change Canada, Meteorological Service of Canada (MSC GeoMet, api.weather.gc.ca), used under the ECCC Data Servers End-use Licence. Flow and climate stations are reference/context only. “Worth a look” flags are deterministic rules computed in your browser, not an interpretation — confirm against the graph. Map tiles © OpenStreetMap contributors / CARTO / Esri / OpenTopoMap as labelled on the map. Watershed boundary, subwatersheds and streams from Jan's CVC KMZ files. Preferences and any imported logbook are stored only in this browser (localStorage).</p>
+ <p>Data: Credit Valley Conservation KiWIS (waterinfo.cvc.ca), read directly by your browser; WISKI/KiWIS is the system of record — this page only reads. ECCC reference data: Environment and Climate Change Canada, Meteorological Service of Canada (MSC GeoMet, api.weather.gc.ca), used under the ECCC Data Servers End-use Licence. Flow and climate stations are reference/context only. Map tiles © OpenStreetMap contributors / CARTO / Esri / OpenTopoMap as labelled on the map. Watershed boundary, subwatersheds and streams from Jan's CVC KMZ files. Preferences and any imported logbook are stored only in this browser (localStorage).</p>
 </footer>
 <div id="toast" class="toast hidden"></div>
 <script>
@@ -605,7 +617,7 @@ class GraphPanel{
   const el=this.el.querySelector('[data-r="legend"]');if(!el)return;
   el.innerHTML=(this.series||[]).map(s=>`<span><span class="sw" style="border-top-color:${s.color};${s.dash&&s.dash.length?"border-top-style:dashed":""}"></span>${esc(s.label)} (${PARAMS[s.param].unit})</span>`).join("")
    +(this.chart.o.rain?`<span><span class="box" style="background:rgba(37,99,235,.55);border-color:#2563eb"></span>Rain reference ${esc(this.chart.o.rain.label)} (mm/h, hanging from top)</span>`:"")
-   +(this.params.length>3&&!this.normalize?`<span class="st-warn">More than 3 parameters: normalized % scale (statistics stay in real units).</span>`:"");
+   +(this.params.length>3&&!this.normalize?`<span class="st-mut">More than 3 parameters: normalized % scale (statistics stay in real units).</span>`:"");
  }
  renderOverlays(){
   const anns=this.cfg.annotations?this.cfg.annotations(this.stationKeys):[];
@@ -685,60 +697,27 @@ function sparkline(canvas,pts,color){
   if(!pen||t-prevT>3*HOUR)ctx.moveTo(x,y);else ctx.lineTo(x,y);pen=true;prevT=t}
  ctx.stroke();
 }
-function statusCell(l,p){
+function latestCell(l,p){
  if(!l)return'<td class="st-mut">—</td>';
- const ageH=(Date.now()-l.t)/HOUR;let cls="st-ok";
- if(ageH>6)cls="st-bad";else if(ageH>2)cls="st-warn";
- if(p==="turb"&&l.v>50)cls="st-bad";else if(p==="turb"&&l.v>10&&cls==="st-ok")cls="st-warn";
- if(p==="batt"&&l.v<12.2)cls="st-bad";else if(p==="batt"&&l.v<12.6&&cls==="st-ok")cls="st-warn";
- if((p==="do"&&l.v<5)||(p==="ph"&&(l.v<6||l.v>9.5)))cls="st-warn";
- return`<td class="${cls}">${fmtVal(l.v,p)}<span class="age">${ageStr(l.t)}</span></td>`;
+ return`<td>${fmtVal(l.v,p)}<span class="age">${ageStr(l.t)}</span></td>`;
 }
-function worthALook(snap){
- const flags=[];const now=Date.now();
- const failed=WQ.filter(s=>(snap.data[s.key]||{})._error);
- if(failed.length)flags.push({text:`<b>Could not fetch ${failed.length} station(s)</b> (${failed.map(s=>s.name).join(", ")}) — station status unknown. This is a network/API problem in your browser, not evidence the stations are down. Check your connection and Refresh.`});
- for(const s of WQ){
-  const d=snap.data[s.key]||{};
-  if(d._error)continue;
-  const anyLatest=Math.max(...WQ_PARAMS.map(p=>{const l=latest(d[p]);return l?l.t:0}));
-  if(!anyLatest||now-anyLatest>6*HOUR)flags.push({bad:true,text:`<b>${s.name}</b> — no readings for ${anyLatest?ageStr(anyLatest):"the whole window"}. Station may be down (if its modem still answers by IP, the logger is likely still logging and powering it).`});
-  // exact-zero sonde runs
-  for(const p of["turb","do","ph","chl","cond"]){
-   const vv=vals(d[p],now-48*HOUR,now);if(vv.length<20)continue;
-   let run=0,maxRun=0;for(const[,v]of vv){run=v===0?run+1:0;maxRun=Math.max(maxRun,run)}
-   if(maxRun>=16)flags.push({text:`<b>${s.name}</b> — ${PARAMS[p].label} exactly 0.00 for ${(maxRun*15/60).toFixed(0)}+ h in the last 48 h (below detection, fouled or dead channel — check against level/neighbours).`});
-  }
-  const turb=latest(d.turb);
-  if(turb&&turb.v>50)flags.push({text:`<b>${s.name}</b> — turbidity ${turb.v.toFixed(1)} NTU now (elevated).`});
-  // Cl/Cond ratio vs own 14-day median
-  if(d.chl&&d.cond){const cm=new Map(vals(d.cond,now-14*DAY,now));const ratios=[];for(const[t,v]of vals(d.chl,now-14*DAY,now)){const c=cm.get(t);if(c)ratios.push([t,v/c])}
-   if(ratios.length>50){const med=median(ratios.map(r=>r[1]));const recent=median(ratios.filter(r=>r[0]>now-DAY).map(r=>r[1]));
-    if(recent&&med&&Math.abs(recent-med)/med>0.18)flags.push({text:`<b>${s.name}</b> — chloride/conductivity ratio ${recent.toFixed(3)} (24 h median) vs ${med.toFixed(3)} (14-day median), a ${Math.round(Math.abs(recent-med)/med*100)}% shift. Could be a real salt signal, derived-chloride drift, or maintenance (swap or purge) — do not trend across a step.`})}}
-  // DO diurnal amplitude
-  const doV=vals(d.do,now-DAY,now).map(x=>x[1]);
-  if(doV.length>40){const amp=Math.max(...doV)-Math.min(...doV);if(amp>2.5)flags.push({text:`<b>${s.name}</b> — DO diurnal amplitude ${amp.toFixed(1)} mg/L in 24 h (large; check pH swings with it).`})}
-  // battery charging
-  const batt=vals(d.batt,now-DAY,now).map(x=>x[1]);
-  if(batt.length>10){const peak=Math.max(...batt),trough=Math.min(...batt);
-   if(peak<13.2)flags.push({text:`<b>${s.name}</b> — battery peaked at only ${peak.toFixed(2)} V in 24 h (trough ${trough.toFixed(2)} V): weak charging.`});
-   else if(trough<12.3)flags.push({text:`<b>${s.name}</b> — battery trough ${trough.toFixed(2)} V in 24 h.`})}
-  // step shift pH+cond (maintenance signature)
-  if(d.ph&&d.cond){const phA=median(vals(d.ph,now-3*DAY,now-DAY).map(x=>x[1])),phB=median(vals(d.ph,now-12*HOUR,now).map(x=>x[1]));
-   const cA=median(vals(d.cond,now-3*DAY,now-DAY).map(x=>x[1])),cB=median(vals(d.cond,now-12*HOUR,now).map(x=>x[1]));
-   if(phA&&phB&&cA&&cB&&Math.abs(phB-phA)>0.35&&Math.abs(cB-cA)/cA>0.12)flags.push({text:`<b>${s.name}</b> — pH shifted ${phA.toFixed(2)} → ${phB.toFixed(2)} with conductivity ${Math.round(cA)} → ${Math.round(cB)} µS/cm: classic maintenance (swap or purge) signature. Baseline reset; watch stabilization over hours–days.`})}
- }
- return flags;
-}
+/* ---- Future auto-generated flags: threshold / pattern exceedance rules ----
+   Intentionally empty. No rules run and nothing is flagged in the UI.
+   When Jan develops the standard threshold/pattern exceedance rules, define
+   them in FLAG_RULES and implement evaluateFlagRules(snapshot) to return
+   [{station, param, text}] for display; wire the result into the Water
+   Quality page at that point. Until then this stays a no-op. */
+const FLAG_RULES=[];
+function evaluateFlagRules(snapshot){return []}
 let panels={};
 async function renderNetworkPage(network){
  const main=$("#main");
  const cfg={
-  wq:{title:"Water Quality — 13 RTWQ stations",sub:"Jan's stations. Latest readings, rule-based “worth a look” flags, and the full graph. Click a row or card to graph that station.",stations:WQ,params:WQ_PARAMS,snapshot:"wq"},
-  flow:{title:"Flow — 43 stations (reference only)",sub:"33 CVC real-time + 10 Water Survey of Canada. Reference/context only — not Jan's team's stations, so no problem flags here.",stations:FLOW,params:["flow","level","water","batt"],snapshot:"flow"},
+  wq:{title:"Water Quality — 13 RTWQ stations",sub:"Jan's stations. Latest readings and the full graph. Click a row or card to graph that station.",stations:WQ,params:WQ_PARAMS,snapshot:"wq"},
+  flow:{title:"Flow — 43 stations (reference only)",sub:"33 CVC real-time + 10 Water Survey of Canada. Reference/context only — not Jan's team's stations.",stations:FLOW,params:["flow","level","water","batt"],snapshot:"flow"},
   climate:{title:"Climate — 19 stations (reference only)",sub:"5 climate + 14 precipitation gauges. Reference/context only. Historical data (CVC + ECCC) is below the graph.",stations:CLIM,params:["precipHour","air","rh","wind","gust","pressure","solar","snow","batt"],snapshot:"climate"}
  }[network];
- main.innerHTML=`<div class="card"><h2>${cfg.title}</h2><p class="sub">${cfg.sub}</p><div data-r="flags"></div>
+ main.innerHTML=`<div class="card"><h2>${cfg.title}</h2><p class="sub">${cfg.sub}</p>
   <h3>Latest readings</h3><div class="scrollx" data-r="matrix"><p class="sub">Loading live data from KiWIS…</p></div></div>
   <div class="card"><h2>Graph</h2><div data-r="panel"></div></div>
   <div class="card"><h2>Station cards</h2><p class="sub">24-hour sparkline (${network==="wq"?"turbidity":network==="flow"?"discharge":"precipitation"}). Click to graph.</p><div class="cards" data-r="cards"></div></div>
@@ -776,20 +755,14 @@ async function renderNetworkPage(network){
     +(network==="wq"?`<th>NEP turb<br><small>NTU</small></th>`:"");
   const rows=cfg.stations.map(s=>{
    const d=snap.data[s.key]||{};
-   let cells=cfg.params.map(p=>statusCell(latest(d[p]),p)).join("");
+   let cells=cfg.params.map(p=>latestCell(latest(d[p]),p)).join("");
    if(network==="climate"){const now=Date.now();const sum=h=>vals(d.precipHour,now-h*HOUR,now).reduce((a,x)=>a+x[1],0);
     cells+=`<td>${vals(d.precipHour,now-24*HOUR,now).length?sum(24).toFixed(1):"—"}</td><td>${vals(d.precipHour,now-168*HOUR,now).length?sum(168).toFixed(1):"—"}</td>`}
-   if(network==="wq")cells+=s.nep?statusCell(latest(d.nep),"turb"):'<td class="st-mut">—</td>';
-   return`<tr data-st="${s.key}"><td><b>${esc(s.name)}</b>${s.group&&network!=="wq"?`<span class="age">${esc(s.group)}${s.no?" · "+esc(s.no):""}</span>`:""}${d._error?`<span class="age st-bad">${esc(d._error)}</span>`:""}</td>${cells}</tr>`;
+   if(network==="wq")cells+=s.nep?latestCell(latest(d.nep),"turb"):'<td class="st-mut">—</td>';
+   return`<tr data-st="${s.key}"><td><b>${esc(s.name)}</b>${s.group&&network!=="wq"?`<span class="age">${esc(s.group)}${s.no?" · "+esc(s.no):""}</span>`:""}${d._error?`<span class="age">${esc(d._error)}</span>`:""}</td>${cells}</tr>`;
   }).join("");
   main.querySelector('[data-r="matrix"]').innerHTML=`<table class="matrix"><thead><tr><th>Station</th>${head}</tr></thead><tbody>${rows}</tbody></table>
    <p class="sub" style="margin-top:6px">Age under each value. ${network==="wq"?"Belfountain level ~373.6 m is an elevation datum, not depth. Erin U1/D1 have no coordinates in KiWIS (not on map).":""}</p>`;
-  // flags
-  if(network==="wq"){
-   const flags=worthALook(snap);
-   main.querySelector('[data-r="flags"]').innerHTML=`<h3>Worth a look <small class="note">(deterministic rules, computed in your browser — not an interpretation)</small></h3>`
-    +(flags.length?flags.map(f=>`<div class="flag${f.bad?" bad":""}">${f.text}</div>`).join(""):'<div class="flag good">No rule-based flags right now: all stations reporting, no exact-zero runs, no ratio/step/battery triggers.</div>');
-  }
   // cards
   const sparkParam=network==="wq"?"turb":network==="flow"?"flow":"precipHour";
   const cardsEl=main.querySelector('[data-r="cards"]');
@@ -1194,7 +1167,7 @@ async function drawMapData(){
   <div class="gradticks">${stops.map(s=>`<span>${s}</span>`).join("")}</div>`;
  // ranked
  const sorted=[...pts].sort((x,y)=>(y.value??-Infinity)-(x.value??-Infinity));
- ranked.innerHTML=sorted.map(p=>`<div><span>${esc(p.name)}${p.stale?' <small class="st-warn">stale/missing</small>':""}</span><b>${p.value===null?"—":p.value.toFixed(p.dec)+" "+p.unit}</b></div>`).join("");
+ ranked.innerHTML=sorted.map(p=>`<div><span>${esc(p.name)}${p.stale?' <small class="st-mut">stale/missing</small>':""}</span><b>${p.value===null?"—":p.value.toFixed(p.dec)+" "+p.unit}</b></div>`).join("");
  const un=pts.filter(p=>p.unplotted);
  document.querySelector('[data-r="unplotted"]').innerHTML=un.length?`<p class="sub">Not plotted (blank coordinates in KiWIS): ${un.map(p=>esc(p.name)+" "+(p.value===null?"—":p.value.toFixed(p.dec)+" "+p.unit)).join(" · ")}</p>`:"";
  if(!leafletMap)return;
@@ -1245,15 +1218,34 @@ async function drawMapData(){
 }
 
 // ---------- logbook ----------
-function logbookEntries(){
- try{const imp=JSON.parse(localStorage.getItem(LS+"-logbook")||"null");if(Array.isArray(imp)&&imp.length)return{entries:imp,imported:true}}catch(e){}
- return{entries:DATA.logbook,imported:false};
+function importedLogbook(){
+ try{const imp=JSON.parse(localStorage.getItem(LS+"-logbook")||"null");if(Array.isArray(imp)&&imp.length)return imp}catch(e){}
+ return null;
 }
-function renderLogbook(){
- const main=$("#main");const{entries,imported}=logbookEntries();
+async function logbookEntries(){
+ const imp=importedLogbook();if(imp)return{entries:imp,source:"imported"};
+ /* Prefer a logbook.json committed beside this page (e.g. in the GitHub
+    repo) so the logbook can be updated without replacing index.html.
+    Falls back to the embedded copy when the file is absent/unreadable. */
+ try{
+  const r=await fetch("logbook.json",{cache:"no-store"});
+  if(r.ok){const parsed=await r.json();
+   if(Array.isArray(parsed)&&parsed.length){
+    const entries=parsed.map(x=>({date:String(x.date||""),station:String(x.station||""),type:String(x.type||""),evidence:String(x.evidence||""),status:String(x.status||""),confirmed:String(x.confirmed||""),notes:String(x.notes||"")})).filter(x=>x.station||x.evidence);
+    if(entries.length)return{entries,source:"file"};
+   }}
+ }catch(e){}
+ return{entries:DATA.logbook,source:"embedded"};
+}
+async function renderLogbook(){
+ const main=$("#main");
+ main.innerHTML='<div class="card"><h2>Station logbook</h2><p class="sub">Loading logbook…</p></div>';
+ const{entries,source}=await logbookEntries();
+ if(currentTab!=="logbook")return;
+ const imported=source==="imported";
  const stations=[...new Set(entries.map(e=>e.station))].sort();
  main.innerHTML=`<div class="card"><h2>Station logbook</h2>
- <p class="sub">${entries.length} entries, newest first. ${imported?"Showing your imported copy (stored in this browser).":"Embedded copy synced "+fmtD.format(DATA.logMeta.updatedAt)+" — "+esc(DATA.logMeta.source)+"."} This static page can't save edits to a server: import an updated JSON/CSV to refresh it here, and export to back it up or commit it to your repo.</p>
+ <p class="sub">${entries.length} entries, newest first. ${imported?"Showing your imported copy (stored in this browser).":source==="file"?"Loaded from logbook.json beside this page.":"Embedded copy synced "+fmtD.format(DATA.logMeta.updatedAt)+" — "+esc(DATA.logMeta.source)+"."} This static page can't save edits to a server: import an updated JSON/CSV to refresh it here, and export to back it up or commit it to your repo.</p>
  <div class="row">
   <label>Station <select data-r="station"><option value="">All stations</option>${stations.map(s=>`<option>${esc(s)}</option>`).join("")}</select></label>
   <label>Search <input type="search" data-r="search" placeholder="swap, turbidity, battery…"></label>
@@ -1261,7 +1253,7 @@ function renderLogbook(){
   <input type="file" data-r="importFile" accept=".json,.csv" class="hidden">
   <button class="btn" data-r="exportJson">⬇ Export JSON</button>
   <button class="btn" data-r="exportCsv">⬇ Export CSV</button>
-  ${imported?'<button class="btn" data-r="resetLog">Restore embedded copy</button>':""}
+  ${imported?'<button class="btn" data-r="resetLog">Restore logbook.json / embedded copy</button>':""}
  </div>
  <div class="scrollx"><table><thead><tr><th>Date</th><th>Station</th><th>Type</th><th>Evidence in data</th><th>Status</th><th>Jan confirmed?</th><th>Notes / next step</th></tr></thead>
  <tbody data-r="rows"></tbody></table></div></div>`;
@@ -1276,7 +1268,7 @@ function renderLogbook(){
  q('[data-r="exportJson"]').onclick=()=>download("rtwq-logbook.json",JSON.stringify(entries,null,2),"application/json");
  q('[data-r="exportCsv"]').onclick=()=>download("rtwq-logbook.csv",toCSV([["Date","Station","Type","Evidence in data","Status","Jan confirmed?","Notes / next step"],...entries.map(e=>[e.date,e.station,e.type,e.evidence,e.status,e.confirmed,e.notes])]),"text/csv");
  q('[data-r="importBtn"]').onclick=()=>q('[data-r="importFile"]').click();
- const reset=q('[data-r="resetLog"]');if(reset)reset.onclick=()=>{localStorage.removeItem(LS+"-logbook");renderLogbook();toast("Embedded logbook restored.")};
+ const reset=q('[data-r="resetLog"]');if(reset)reset.onclick=()=>{localStorage.removeItem(LS+"-logbook");renderLogbook();toast("Imported copy cleared.")};
  q('[data-r="importFile"]').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;const text=await f.text();
   try{

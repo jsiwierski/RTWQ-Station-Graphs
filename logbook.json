@@ -1,0 +1,389 @@
+[
+  {
+    "date": "~Dec 11",
+    "station": "Belfountain",
+    "type": "Likely sensor swap",
+    "evidence": "pH stepped ~7.25 → ~8.6, then cycled normally",
+    "status": "Baseline reset; do not trend across step",
+    "confirmed": "",
+    "notes": "Confirm swap date"
+  },
+  {
+    "date": "~Dec 15",
+    "station": "CreditMGCC",
+    "type": "Likely sensor swap",
+    "evidence": "Chloride step; second step ~Dec 19",
+    "status": "Baseline reset each time",
+    "confirmed": "",
+    "notes": "Confirm swap dates"
+  },
+  {
+    "date": "~Dec 15",
+    "station": "Cooksville",
+    "type": "Likely sensor swap",
+    "evidence": "Dissolved oxygen step, coherent after",
+    "status": "Baseline reset",
+    "confirmed": "",
+    "notes": "Confirm swap date"
+  },
+  {
+    "date": "~Dec 16",
+    "station": "CreditOldDerry",
+    "type": "Likely sensor swap",
+    "evidence": "Chloride step, coherent after",
+    "status": "Baseline reset",
+    "confirmed": "",
+    "notes": "Confirm swap date"
+  },
+  {
+    "date": "~Dec 16",
+    "station": "Fletchers",
+    "type": "Fault",
+    "evidence": "pH erratic with drops toward 0; chloride rectangular pulses ~260,000–300,000 mg/L, zero otherwise, conductivity normal — scaling/unit error, not a swap",
+    "status": "Superseded by Dec 21 zeroing (below)",
+    "confirmed": "",
+    "notes": ""
+  },
+  {
+    "date": "~Dec 18 midday GMT",
+    "station": "Sheridan",
+    "type": "Likely sensor swap",
+    "evidence": "Clean step; post-step chloride/conductivity ratio ~0.40, coherent",
+    "status": "Baseline reset",
+    "confirmed": "",
+    "notes": "Confirm swap date"
+  },
+  {
+    "date": "~Dec 19",
+    "station": "Sheridan",
+    "type": "Likely sensor swap",
+    "evidence": "pH step noted in initial analysis",
+    "status": "Watch post-step diurnal pattern",
+    "confirmed": "",
+    "notes": "May be same visit as Dec 18 step — confirm"
+  },
+  {
+    "date": "Dec 21, 2:45 a.m.",
+    "station": "Fletchers",
+    "type": "Fault",
+    "evidence": "All six sonde parameters to exactly 0.00 (last live 2:30 a.m.: WT 3.59 °C, turbidity 3.20 NTU, chloride 188.6 mg/L, conductivity 970 µS/cm, DO 11.70 mg/L, pH 6.12); air/level/battery kept updating",
+    "status": "Intermittent: 7 live readings to Dec 23 5:15 a.m.; continuously live 5:00–10:30 a.m.; alternating live/all-zero late morning; live 12:30–2:15 p.m.; all six sonde parameters exactly 0.00 2:30–4:30 p.m. during rain rise; live again 4:45–6:00 p.m. (6 p.m. WT 5.03°C, turbidity 7.6 NTU, chloride 326 mg/L, conductivity 1,057 µS/cm, DO 11.52 mg/L, pH 8.12; level 0.419 m, battery 13.16 V)",
+    "confirmed": "",
+    "notes": "Not recovered — intermittent sonde/logger communication or power-cycling inferred; missed 2:30–4:30 p.m. rain-rise window. Check on return in January (Jan away)"
+  },
+  {
+    "date": "Dec 21, ~1:15 p.m.",
+    "station": "CreditHwy10N",
+    "type": "Disturbance — confirm",
+    "evidence": "Edited turbidity jumped to 5,991.7 NTU cap, thrashed ~15 min, settled ~10–11 NTU; website series spiked only 23.8 NTU",
+    "status": "Post-disturbance values plausible; DO still network-low Dec 22 (8.42 mg/L at 5:15 a.m.)",
+    "confirmed": "",
+    "notes": "Was this a site visit / cleaning?"
+  },
+  {
+    "date": "Dec 21–22",
+    "station": "CreditMGCC",
+    "type": "Watch",
+    "evidence": "Battery: peaked 13.04 V Dec 21 10 a.m., overnight hourly swings 12.30–12.83 V, 12.53 V Dec 22 5 a.m.; jitter continued this morning (12.89 → 12.61 V) but charging reached 13.13 V by noon Dec 22",
+    "status": "Charging works midday; connection/charging jitter remains the concern, esp. into cloudy Dec 23–24",
+    "confirmed": "",
+    "notes": "Check charging/connection on next visit"
+  },
+  {
+    "date": "Ongoing",
+    "station": "Erin D1",
+    "type": "Watch",
+    "evidence": "Turbidity ~44–45 NTU noisy at flat level 0.28 m vs ~0–1 NTU at Erin U1 upstream (noon Dec 22: 44.0 vs 1.2 NTU)",
+    "status": "Inverse to runoff — fouling/drift/burial likely",
+    "confirmed": "",
+    "notes": "Inspect/clean; Dec 23–24 rain is the test"
+  },
+  {
+    "date": "Ongoing",
+    "station": "Silver",
+    "type": "Watch",
+    "evidence": "Chloride/conductivity ratio 0.50 Dec 22 morning (536/1,078), above ~0.47 baseline; battery recovered (13.33 V peak Dec 21)",
+    "status": "Drift/calibration watch; battery improving",
+    "confirmed": "",
+    "notes": "Recheck ratio after rain dilution"
+  },
+  {
+    "date": "Dec 22 noon",
+    "station": "Sheridan / Cooksville",
+    "type": "Watch",
+    "evidence": "Chloride still climbing pre-rain: Sheridan 1,150 mg/L (cond. 2,807, ratio 0.41), Cooksville ~1,077–1,097 mg/L (cond. ~2,505, ratio 0.43) — coherent road-salt loading",
+    "status": "Expect first-flush then dilution Dec 23–24",
+    "confirmed": "",
+    "notes": "Read tomorrow's report against this baseline"
+  },
+  {
+    "date": "Dec 22 evening",
+    "station": "Sheridan",
+    "type": "Disturbance / recurring pulse",
+    "evidence": "Turbidity 0.0 NTU 1:15 p.m. → peak 59.2 NTU 6:15 p.m. → 0.4 NTU Dec 23 5:15 a.m., level flat 0.71 m, chloride ~1,088 mg/L tracking conductivity 2,761 µS/cm; similar Dec 21 evening peak 44.9 NTU",
+    "status": "Recurring evening pulse, unexplained; pre-rain baseline",
+    "confirmed": "",
+    "notes": "Ask Jan if normal / known discharge or activity"
+  },
+  {
+    "date": "Dec 22-23",
+    "station": "Erin D1",
+    "type": "Watch (update)",
+    "evidence": "Turbidity mean ~42 NTU/24h, peak 69.7 NTU Dec 22 10:15 p.m., 43.3 NTU Dec 23 5:15 a.m. at level 0.27 m vs Erin U1 0.9 NTU",
+    "status": "Fouling/drift/burial still likely; rain test pending",
+    "confirmed": "",
+    "notes": "Inspect/clean on return"
+  },
+  {
+    "date": "Dec 23 5:15 a.m.",
+    "station": "CreditMGCC",
+    "type": "Watch (update)",
+    "evidence": "Battery stabilized overnight 12.96-13.00 V after Dec 22 peak 13.14 V 2 p.m. and early jitter to 12.41 V; single turbidity spike 33.9 NTU 3:15 a.m., back to 2.4 NTU next reading",
+    "status": "Charging watch softening, not cleared for cloudy/rainy days",
+    "confirmed": "",
+    "notes": "Check charging/connection on next visit"
+  },
+  {
+    "date": "Dec 23 5:15 a.m.",
+    "station": "Silver / CreditHwy10N",
+    "type": "Watch (update)",
+    "evidence": "Silver CL/Cond eased to 0.467 (518/1,110), battery peak 13.38 V Dec 22. Hwy10N DO 8.23 mg/L (WT 5.77°C, network low), conductivity jumping ~1,026-1,900 µS/cm/24h while chloride eased 518→442 mg/L",
+    "status": "Silver improving; Hwy10N conductivity/DO watch stands",
+    "confirmed": "",
+    "notes": "Confirm Hwy10N warm/low-DO source"
+  },
+  {
+    "date": "Dec 23 afternoon",
+    "station": "Sheridan / Cooksville",
+    "type": "Rain-event response / watch update",
+    "evidence": "Warm-rain runoff: Sheridan level 0.71 m noon → peak 1.54 m 3:45 p.m., turbidity peak 867 NTU 2:30 p.m., chloride 1,101 mg/L noon → 111.9 mg/L 6 p.m. (conductivity 2,780 → 346 µS/cm). Cooksville level 0.378 m noon → peak 0.687 m 3:45 p.m.; turbidity, exactly 0.00 all previous 24 h, responded with peak 218.1 NTU 2:00 p.m.; chloride first-flush peak 1,065 mg/L 1:30 p.m. → 258.9 mg/L 6 p.m. (conductivity 855 µS/cm).",
+    "status": "Coherent urban runoff/first-flush then dilution; Cooksville turbidity sensor alive, dead-zero watch cleared. CL/Cond ratio eased during event (Sheridan ~0.40→0.32; Cooksville ~0.40→0.30), so do not trend ratio across event without checking post-event baseline.",
+    "confirmed": "",
+    "notes": "Read Dec 24 report against event peaks; confirm post-event ratios settle"
+  },
+  {
+    "date": "Dec 23 afternoon",
+    "station": "Erin D1 / CreditOldDerry",
+    "type": "Watch (rain-test update)",
+    "evidence": "Erin D1 turbidity stayed 27.4–31.1 NTU through afternoon (29.5 NTU 6 p.m.) while Erin U1 was 0.2 NTU and levels barely rose (D1 0.28→0.29 m), so it did not track runoff coherently. CreditOldDerry turbidity remained exactly 0.00 all afternoon despite level 0.76→0.81 m; CreditCataract only reached 1.6 NTU at 6 p.m.",
+    "status": "Erin D1 fouling/drift/burial inference strengthened. OldDerry dead-zero/below-detection watch stands; Cataract alive but weak response.",
+    "confirmed": "",
+    "notes": "Inspect Erin D1 and OldDerry turbidity on return"
+  },
+  {
+    "date": "Dec 23-24",
+    "station": "Fletchers",
+    "type": "Fault (update)",
+    "evidence": "Sonde intermittent Dec 23 (live 5:00-10:30 a.m., alternating late morning, all-zero 2:30-4:30 p.m.), then continuous live 4:45 p.m. Dec 23 to 5:15 a.m. Dec 24 (51 readings, no zeros). Dec 24 5:15 a.m.: WT 7.26C, turbidity 21.1 NTU, chloride 332.7 mg/L, conductivity 792.8 uS/cm (ratio 0.420), DO 10.55 mg/L, pH 8.00, level 0.532 m, battery 13.15 V.",
+    "status": "Apparent recovery through second rain rise, not yet proven stable; pH baseline ~8.0-8.3 vs erratic pre-fault ~6.12. Not a clean swap signature.",
+    "confirmed": "",
+    "notes": "Watch for relapse; inspect sonde/logger comms on return"
+  },
+  {
+    "date": "Dec 23-24 overnight",
+    "station": "Sheridan / Cooksville",
+    "type": "Rain-event response / watch update",
+    "evidence": "Second peak Dec 24 1:30 a.m.: Sheridan level 1.56 m, turbidity 219.9 NTU; Cooksville level 0.732 m, turbidity 59.0 NTU at 1:15 a.m. By 5:15 a.m. Sheridan chloride 89.0 mg/L / conductivity 393 uS/cm (ratio 0.227) and Cooksville 131.5/562 (0.234), vs pre-rain ratios ~0.39-0.41.",
+    "status": "Coherent runoff/dilution; similar ratio fall at both urban stations suggests event water/derivation effect rather than individual sensor fault. Do not trend ratio across event.",
+    "confirmed": "",
+    "notes": "Confirm post-event CL/Cond baselines settle"
+  },
+  {
+    "date": "Dec 24 5:15 a.m.",
+    "station": "Erin D1 / CreditOldDerry / CreditCataract",
+    "type": "Watch (rain-test update)",
+    "evidence": "Erin D1 turbidity 29.1 NTU (24h mean 30.2, range 25.4-43.4) vs Erin U1 3.2 NTU, despite U1 peaking 21.9 NTU 10:30 p.m. Dec 23. OldDerry finally responded late: peak 8.1 NTU 2:00 a.m., 1.2 NTU at 5:15, still 73/95 zeros in 24h as level rose 0.759-0.867 m. Cataract peak 17.6 NTU 4:45 a.m., 5.4 at 5:15, 60/95 zeros.",
+    "status": "Erin D1 fouling/drift/burial inference strengthened. OldDerry/Cataract turbidity alive but muted/below-detection watch stands.",
+    "confirmed": "",
+    "notes": "Inspect/clean on return"
+  },
+  {
+    "date": "Dec 24 5:15 a.m.",
+    "station": "CreditHwy10N / Silver / CreditMGCC",
+    "type": "Watch (update)",
+    "evidence": "Hwy10N DO 8.43 mg/L (~69% sat at WT 6.52C), pH 7.75; conductivity jumped 300-417 uS/cm in 15 min several times Dec 23, then stable ~1,800 overnight, chloride 496.4 mg/L ratio 0.275. Silver ratio eased to 0.418 (424.6/1,016.2). MGCC battery 12.96 V, Dec 23 peak 13.05 V, overnight stable 12.93-12.97 V, no erratic swings.",
+    "status": "Hwy10N conductivity/DO watch stands; Silver improving; MGCC charging watch softening but weak peak on cloudy day.",
+    "confirmed": "",
+    "notes": "Check Hwy10N source/conductivity and MGCC charging on return"
+  },
+  {
+    "date": "Dec 24-25 overnight",
+    "station": "CreditMGCC / CreditOldDerry",
+    "type": "Battery watch (update / new)",
+    "evidence": "MGCC battery fell from Dec 24 peak 13.07 V 1 p.m. to 12.52 V 11 p.m., then erratic overnight 12.53, 12.35, 12.51, 12.65, 12.24, 12.61 V at 5 a.m. Dec 25. OldDerry similarly: Dec 24 peak 13.10 V 2 p.m., 12.68 V 11 p.m., dips 12.59/12.42/12.38 V midnight-2 a.m., then 12.85 V 3-5 a.m.",
+    "status": "MGCC charging/connection watch re-escalated after softening Dec 23-24; OldDerry new overnight dip watch. Hourly jumps suggest connection/load or measurement issue rather than smooth discharge (inference). No station stale.",
+    "confirmed": "",
+    "notes": "Check charging, connections, panel shading/snow on return; watch troughs"
+  },
+  {
+    "date": "Dec 24 evening",
+    "station": "Fletchers / Silver",
+    "type": "Fault (single-reading dropout)",
+    "evidence": "Fletchers all six sonde params exactly 0.00 for single 15-min reading 9:45 p.m. Dec 24, live either side and continuous 10 p.m.-5:15 a.m. Dec 25 (WT 4.16C, turb 8.2 NTU, CL 300.9/Cond 808.5 ratio 0.372, DO 11.51, pH 8.00). Silver same single all-zero sonde reading 9:00 p.m. Dec 24, live either side; Dec 25 5:15 CL 386.9/Cond 892.3 ratio 0.434.",
+    "status": "Fletchers apparent recovery holds except one dropout - not yet proven stable. Silver isolated dropout, otherwise coherent; near-simultaneous timing may indicate comms/logger glitch (inference).",
+    "confirmed": "",
+    "notes": "Watch for repeat dropouts; inspect Fletchers comms on return"
+  },
+  {
+    "date": "Dec 24-25",
+    "station": "Erin D1 / Levi",
+    "type": "Turbidity watch (update)",
+    "evidence": "Erin D1 turbidity 34-45 NTU most of Dec 24 (peak 58.3 6:30 a.m., mean 37.5/24h) vs Erin U1 mean 10.1, then fell overnight 41.3 midnight to 12.9 NTU 5:15 a.m. Dec 25 as level held ~0.42 m. Levi turbidity sustained 37.8 NTU 5:15 a.m., mean 40.1/24h, peak 54.2 Dec 24 3 p.m., level receding 0.40 to 0.34 m.",
+    "status": "Erin D1 fouling/drift inference stands but overnight fall toward upstream values is noted - could be partial clearing (inference). Levi elevated sustained turbidity on recession is new watch; could be sediment supply or fouling/burial.",
+    "confirmed": "",
+    "notes": "Inspect/clean both turbidity sensors on return; compare post-event baselines"
+  },
+  {
+    "date": "Dec 24-25",
+    "station": "Sheridan / Cooksville / CreditHwy10N",
+    "type": "Salt rebound / watch update",
+    "evidence": "As levels receded Dec 24-25, Sheridan CL rose 97.2 to 461.2 mg/L (Cond 426 to 1,446, ratio 0.23 to 0.32, level back to 0.74 m, turb 3.3 NTU) and Cooksville 146.9 to 428.2 (Cond 618 to 1,320, ratio 0.32, level 0.44 m). Hwy10N DO improved to 9.04 mg/L (~68% sat, WT 3.47C, still network low), Cond stable ~1,200 overnight, CL 264.5 ratio 0.218.",
+    "status": "Coherent post-event salt rebound toward baseflow, ratios recovering partway toward pre-rain ~0.40; not a fault. Hwy10N conductivity steadier, low-DO/warm-source watch stands.",
+    "confirmed": "",
+    "notes": "Confirm ratios settle; confirm Hwy10N source"
+  },
+  {
+    "date": "Dec 25-26",
+    "station": "Fletchers",
+    "type": "Watch (CL/Cond ratio climb; recovery holds)",
+    "evidence": "No all-zero sonde readings in last 24h (last single dropout Dec 24 9:45 p.m.); continuous live to Dec 26 5:15 a.m. WT 2.0C, turb 5.0 NTU, DO 12.4, pH 7.98, level 0.379 m, batt 13.01 V. But chloride climbed steadily 290.9 to 452.2 mg/L in 24h (+55%) while conductivity rose only 810 to 916 uS/cm (+13%); CL/Cond ratio 0.362 Dec 25 5:30 a.m. to 0.494 Dec 26 5:15, levelling ~0.491 overnight. Strong afternoon DO/pH diurnal Dec 25: DO 11.52 5:45 a.m. to 13.4 2:30 p.m., pH 8.0 to 8.45.",
+    "status": "Recovery better proven, but chloride rising disproportionate to conductivity is new flag - derived-chloride drift/calibration or real salt source not matched by conductivity (inference). Compare Sheridan/Cooksville ratios rose only 0.32 to 0.36 coherently.",
+    "confirmed": "",
+    "notes": "Check chloride derivation/calibration on return; watch ratio"
+  },
+  {
+    "date": "Dec 25-26",
+    "station": "CreditMGCC / CreditOldDerry / Silver / CreditHwy10N",
+    "type": "Battery watch (update)",
+    "evidence": "MGCC jittered 12.50-12.67 V Dec 25 morning, stepped to 12.94-12.95 V 1-2 p.m., eased to 12.62 V 7 p.m., stepped to 12.96 V 9 p.m. and held 12.92-12.96 V overnight (12.95 V 5 a.m. Dec 26) - no normal charging-peak shape. OldDerry flat 12.76-12.92 V, max 12.92 V 2 p.m. Dec 25, 12.79 V 5 a.m. Silver max 13.08 V, overnight 12.84-12.94 V. Hwy10N flat 12.97-13.02 V all Dec 25, peaks declining 13.44 V Dec 21 to 13.02 V Dec 25. Erin stations peaked 13.76/14.09 V for comparison.",
+    "status": "MGCC voltage stabilized but step/jitter pattern still reads as charging/connection/measurement issue, not smooth charge/discharge (inference). OldDerry/Silver weak charging, low troughs. Hwy10N no diurnal charging signal - watch only, may be supply type.",
+    "confirmed": "",
+    "notes": "Check charging, connections, panel snow/shading on return"
+  },
+  {
+    "date": "Dec 25-26",
+    "station": "CreditHwy10N / Cooksville / CreditCataract / Sheridan / Belfountain",
+    "type": "Turbidity/conductivity watch (spikes and zero return)",
+    "evidence": "Hwy10N turbidity single-reading spikes at flat level 0.18 m: 23.4 NTU 3:30 a.m., 44.7 4:45 a.m., 5.4 5:00, 20.8 5:15 Dec 26 (baseline ~5-7). Cooksville turbidity exactly 0.00 continuously since Dec 25 5 p.m. (50 readings, 12+ h) at level 0.416 m after responding in rain. Cataract conductivity single-point dips 760->604->736 uS/cm 10 a.m. Dec 25 and to 536 midnight, chloride smooth. Single turbidity spikes Sheridan 14.7 NTU 10 p.m. Dec 25 and Belfountain 45.0 8 a.m. Dec 25, baseline either side.",
+    "status": "Hwy10N spikes read as sensor/debris disturbance rather than runoff (inference). Cooksville returning to exact-zero pattern - below-detection or fouling watch, sensor proved alive Dec 23-24. Cataract cond dips isolated.",
+    "confirmed": "",
+    "notes": "Inspect/clean turbidity sensors on return; watch repeats"
+  },
+  {
+    "date": "Dec 25-26",
+    "station": "Erin D1 / Levi / Sheridan / Cooksville",
+    "type": "Turbidity easing / salt rebound (update)",
+    "evidence": "Erin D1 turbidity 8.6 NTU 5:15 a.m. Dec 26, 24h mean 10.4, peak 20.4 Dec 25 10:15 a.m. vs Erin U1 1.6/mean 3.9 - partial clearing held second day. Levi 14.5 NTU, mean 19.5, peak 44.1 Dec 25 8:30 a.m., steady fall from 37.8 Dec 25 morning. Sheridan CL 761.3/Cond 2097 ratio 0.363, Cooksville 587.2/1620 ratio 0.362, levels back to baseflow 0.72/0.416 m - salt rebound continuing toward pre-rain ratios ~0.39-0.40.",
+    "status": "Erin D1/Levi turbidity watches easing but still elevated vs neighbours; fouling vs sediment unresolved. Urban salt rebound coherent, not a fault.",
+    "confirmed": "",
+    "notes": "Inspect Erin D1/Levi on return; confirm salt ratios settle"
+  },
+  {
+    "date": "Dec 26-27",
+    "station": "Fletchers",
+    "type": "Watch update (CL/Cond ratio climb continues; recovery holds)",
+    "evidence": "No all-zero sonde readings in 24h; live to Dec 27 5:15 a.m. EST WT 1.84C turb 3.2 NTU DO 12.41 pH 8.53 level 0.359 m batt 12.99 V. Chloride 452.2->512.6 mg/L (+13%) vs conductivity 916->987 uS/cm (+8%); ratio 0.494->0.519, continuing Dec 25-26 climb 0.362->0.494.",
+    "status": "Sonde recovery holds, but chloride still rising disproportionate to conductivity - derived-chloride drift/calibration or unmatched salt source (inference). Highest ratio in network. Not a swap signature.",
+    "confirmed": "",
+    "notes": "Check chloride derivation/calibration on return"
+  },
+  {
+    "date": "Dec 26-27",
+    "station": "Cooksville / Sheridan / CreditOldDerry",
+    "type": "Turbidity exact-zero watch (update)",
+    "evidence": "Cooksville turbidity exactly 0.00 for all 98 readings in 24h to Dec 27 5:15 a.m., continuous since Dec 25 ~5 p.m. (~36h), level 0.392 m, other params live (CL 696.6 ratio 0.375). Sheridan 66/98 zeros (max 4.4), OldDerry 88/98 zeros (max 5.7), Cataract 33/98 zeros.",
+    "status": "Cooksville complete exact-zero return after proving alive in Dec 23-24 rain - below-detection or fouling (inference). Others muted but intermittently nonzero.",
+    "confirmed": "",
+    "notes": "Inspect/clean Cooksville turbidity sensor on return"
+  },
+  {
+    "date": "Dec 26-27",
+    "station": "CreditOldDerry / CreditMGCC / Silver",
+    "type": "Battery weak-charging watch (update)",
+    "evidence": "Dec 26 daytime maxima: OldDerry 12.95 V, MGCC 13.12 V, Silver 13.11 V vs ErinU1 14.00, ErinD1 14.06, Cataract 14.11, Belfountain 14.10 V. Dec 27 5 a.m.: OldDerry 12.75, MGCC 12.95, Silver 12.93 V. MGCC overnight stable 12.94-13.00 V, no jitter repeat.",
+    "status": "Weak charging persists, OldDerry lowest; MGCC stabilized but no normal charging peak. No collapse. Charging/connection/panel issue (inference).",
+    "confirmed": "",
+    "notes": "Check charging/connections/panel on return"
+  },
+  {
+    "date": "Dec 26-27",
+    "station": "CreditHwy10N / Erin D1 / Levi / Erin U1",
+    "type": "Turbidity/DO watch (update)",
+    "evidence": "Hwy10N WT 3.95C warmest, DO 9.17 mg/L network low (~70% sat), conductivity swung 1021-1648 uS/cm/24h, CL 329.7->361.6 ratio 0.232->0.261, turbidity spikes stopped (max 20.8 at window start). ErinD1 turb 11.7 mean 10.4 vs ErinU1 0.6; ErinU1 single spike 45.1 NTU Dec 26 5 p.m. EST flat level. Levi turb 18.9 mean 13.5 erratic peaks to 26.0 flat level 0.32 m. Sheridan/Cooksville salt rebound coherent CL 868.1/696.6 ratios 0.374/0.375.",
+    "status": "Hwy10N warm/low-DO source + unstable conductivity stands. ErinD1/Levi elevated turbidity vs neighbours, fouling vs sediment unresolved. ErinU1 spike transient disturbance, not fault.",
+    "confirmed": "",
+    "notes": "Inspect on return; confirm Hwy10N source"
+  },
+  {
+    "date": "Dec 27-28",
+    "station": "Cooksville / Sheridan / CreditOldDerry / CreditCataract",
+    "type": "Turbidity exact-zero watch (update)",
+    "evidence": "Cooksville turbidity exactly 0.00 for 242 consecutive readings since Dec 25 5:00 p.m. EST (~60h to Dec 28 5:15 a.m.), level 0.383 m, other params live CL 784.4/Cond 2073 ratio 0.378. Sheridan 92/95 zeros (nonzero 6.0, 0.3, 0.2), OldDerry 93/95 (1.5, 1.0), Cataract 83/95 (max 2.9) - muted but proving alive.",
+    "status": "Cooksville complete exact-zero persists after responding in Dec 23-24 rain - below-detection or fouling/dead turbidity channel (inference), distinct from neighbours. Not a station/sonde outage.",
+    "confirmed": "",
+    "notes": "Inspect/clean Cooksville turbidity sensor on return"
+  },
+  {
+    "date": "Dec 27-28",
+    "station": "CreditOldDerry / CreditMGCC / Silver",
+    "type": "Battery weak-charging watch (update, OldDerry trough slipping)",
+    "evidence": "Dec 27 maxima OldDerry 13.02 V (brief 2 p.m.), MGCC 13.14, Silver 13.11 vs Erin ~14.0, Belfountain 14.07. Dec 28 5 a.m. OldDerry 12.64 V (down from 12.75 Dec 27 5 a.m.), MGCC 12.94 stable, Silver 12.97.",
+    "status": "OldDerry charging weakest and overnight trough now declining - charging/connection/panel issue (inference). MGCC/Silver stable, no collapse. Not urgent framing while Jan away.",
+    "confirmed": "",
+    "notes": "Check OldDerry charging/connections/panel first on return"
+  },
+  {
+    "date": "Dec 27-28",
+    "station": "Erin D1 / Levi / CreditMGCC / Silver",
+    "type": "Turbidity watch (Erin D1 rebound; single-point spikes)",
+    "evidence": "ErinD1 turbidity 17.7 NTU Dec 28 5:15 a.m., 24h mean 15.0 (11.4-19.9) vs ErinU1 0.6 mean 1.1, levels flat ~0.30 m - rebound after Dec 25-26 clearing to ~8-11. Levi baseline ~12-14 with five single-reading spikes 24.5-53.4 NTU flat level 0.32. MGCC single spikes 55.1 (Dec 27 1:45 p.m.) and 42.5 (9 p.m.), Silver 25.15 (3:15 p.m.), baseline either side.",
+    "status": "ErinD1 fouling/drift/burial inference strengthened by rebound at flat level vs upstream. Levi repeated spikes + elevated baseline = noisy/fouled sensor or debris (inference). MGCC/Silver isolated transients.",
+    "confirmed": "",
+    "notes": "Inspect/clean Erin D1 and Levi turbidity sensors on return"
+  },
+  {
+    "date": "Dec 27-28",
+    "station": "Fletchers / CreditHwy10N / Sheridan / Cooksville",
+    "type": "Watch update (Fletchers ratio easing; Hwy10N warm/low DO; salt rebound)",
+    "evidence": "Fletchers no all-zero readings, CL plateau ~503 mg/L, Cond rising to 1039, ratio eased 0.520 (Dec 27) -> 0.484 (Dec 28 5:15). DO diurnal amp 2.81 (max 14.66 Dec 27 1:45 p.m., pH max 8.92); Cooksville amp 2.99 (max 14.60) vs network 0.8-1.8. Hwy10N WT 5.04C warmest, DO 8.95 network low, Cond single dips 1427->1218 and 1448->1147 Dec 27 morning, CL 363.9 ratio 0.232. Sheridan CL 915.5/2457 r0.373, Cooksville 784.4/2073 r0.378 coherent salt rebound.",
+    "status": "Fletchers recovery holds and ratio climb has levelled/eased - watch, not cleared. Large DO/pH afternoon peaks at Fletchers/Cooksville may be photosynthesis or calibration (inference). Hwy10N warm/low-DO + cond dips stand. Urban salt coherent, not fault.",
+    "confirmed": "",
+    "notes": "Check Fletchers chloride derivation; confirm DO diurnal normal on return"
+  },
+  {
+    "date": "Dec 28-29",
+    "station": "Cooksville / CreditOldDerry / CreditCataract / Sheridan",
+    "type": "Turbidity exact-zero watch (update; OldDerry now complete zero)",
+    "evidence": "Cooksville turbidity exactly 0.00 for 94/95 readings in 24h to Dec 29 5:15 a.m. EST, essentially continuous since Dec 25 ~5 p.m. (~84h) except a single 0.2 NTU blip Dec 28 5:00 p.m.; level 0.380 m, other params live CL 837.9/Cond 2175 ratio 0.385. CreditOldDerry now 95/95 zeros in 24h, trailing run 126 readings (~31.5h) since last nonzero 1.0 NTU Dec 27 9:45 p.m., level 0.789 m. Cataract 85/95 zeros but nonzero to 6.5 NTU Dec 29 12:30 a.m. proving alive. Sheridan turbidity instead pulsed in the evening (see separate row).",
+    "status": "Cooksville and now OldDerry complete exact-zero returns after responding in Dec 23-24 rain - below-detection or fouled/dead turbidity channels (inference), distinct from neighbours. Not station/sonde outages. No swap/purge signature (no pH+conductivity/chloride step, no missing intervals).",
+    "confirmed": "",
+    "notes": "Inspect/clean Cooksville and OldDerry turbidity sensors on return"
+  },
+  {
+    "date": "Dec 28-29",
+    "station": "CreditMGCC / CreditOldDerry / Silver",
+    "type": "Battery weak-charging watch (update; MGCC overnight jitter returned)",
+    "evidence": "Dec 28 maxima MGCC 13.24 V (10 a.m., best in days), OldDerry 13.03 V (11 a.m.), Silver 13.18 V (1 p.m.) vs Erin/Belfountain/Cataract ~14.0-14.11 V. Overnight MGCC dipped to 12.42 V at midnight Dec 29 then jittered 12.79/12.65/12.82/12.82/12.78 V to 5 a.m., after three stable nights Dec 26-28. OldDerry 5 a.m. trough 12.64 V, same as Dec 28 (not slipping further). Silver 12.94 V at 5 a.m.",
+    "status": "Weak charging persists at all three; MGCC connection/charging jitter has returned despite a better daytime peak - charging/connection/panel/measurement issue (inference). No collapse. Not urgent framing while Jan away.",
+    "confirmed": "",
+    "notes": "Check MGCC and OldDerry charging/connections/panel first on return"
+  },
+  {
+    "date": "Dec 28-29",
+    "station": "Erin D1 / Levi / Sheridan / Huttonville / CreditMGCC",
+    "type": "Turbidity watch (Erin D1 climbing; Sheridan evening pulse repeated)",
+    "evidence": "ErinD1 turbidity climbed steadily 17.7->23.2 NTU in 24h (mean 19.5, range 16.8-23.2) vs ErinU1 0.0 (mean 0.4), levels flat ~0.29 m. Levi baseline ~11-13 NTU with single spikes to 37.9 (Dec 29 12:30 a.m.) and 30.2 (2:15 a.m.), level flat 0.32 m. Sheridan evening pulse repeated Dec 28: 0.0 NTU through midday, rising from ~3 p.m. to 17-25 NTU 7 p.m.-midnight (peak 24.9 at 9:45 p.m.), level flat 0.72 m, decaying to 0.5 by Dec 29 5:15 a.m. - similar to Dec 21-22 evening pulses, absent Dec 27 evening. Huttonville single spike 35.3 NTU Dec 28 2:15 p.m.; MGCC singles 22.0 and 23.3 NTU.",
+    "status": "ErinD1 fouling/drift/burial inference strengthened by continued climb at flat level vs clean upstream. Levi noisy/fouled or debris contact (inference). Sheridan recurring evening pulse at flat level remains unexplained - local disturbance/discharge vs sensor behaviour unresolved. Huttonville/MGCC isolated transients.",
+    "confirmed": "",
+    "notes": "Inspect/clean Erin D1 and Levi turbidity sensors on return; Jan to advise if Sheridan evening pulse is known/normal"
+  },
+  {
+    "date": "Dec 28-29",
+    "station": "Fletchers / CreditHwy10N / Sheridan / Cooksville / Silver",
+    "type": "Watch update (Fletchers ratio re-climbing; Hwy10N conductivity erratic; salt rebound)",
+    "evidence": "Fletchers no all-zero readings, recovery holds. Chloride eased to ~496 mg/L Dec 28 daytime (ratio 0.473) then climbed overnight to 542.5 mg/L at Dec 29 5:15 a.m. vs conductivity 1049->1072 uS/cm, ratio 0.473->0.506, back toward Dec 27 peak 0.519. DO diurnal amp ~2.9 Dec 28 (max 14.75, pH max 9.01); Cooksville amp 3.2 (max 14.81). Hwy10N WT 4.25C warmest, DO 9.10 mg/L network low (~70% sat), conductivity erratic 1001-1701 uS/cm with 13 jumps >15% in 15 min in 24h (e.g. 1481->1001 Dec 28 8 a.m., 1470->1059 Dec 29 5 a.m.), chloride smoother 372.4 ratio swinging with conductivity. Sheridan CL 967.2/2562 r0.378, Cooksville 837.9/2175 r0.385 coherent salt rebound; Silver CL 480.0/1026 r0.468, ratio climbing again from 0.447.",
+    "status": "Fletchers chloride rising disproportionate to conductivity again - derived-chloride drift/calibration or unmatched salt source (inference); watch, not cleared, not a swap signature. Hwy10N conductivity channel erratic (fouling/bubbles/connection inference) on top of warm/low-DO source. Urban salt coherent, not fault.",
+    "confirmed": "",
+    "notes": "Check Fletchers chloride derivation and Hwy10N conductivity sensor on return"
+  }
+]

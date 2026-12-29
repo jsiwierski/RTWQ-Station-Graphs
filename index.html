@@ -15,95 +15,111 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
+/* Compact scale (Dec 29): base type 15px -> 12.5px, tighter cards/controls,
+   main graph 430px -> 285px tall so graph + hover values fit in one view.
+   Touch targets on main controls stay >=36px. Desktop column stays 700px. */
 :root{color-scheme:light dark;--bg:#f2f3f5;--card:#fff;--ink:#1a1d21;--mut:#646b73;--line:#e2e5e9;--acc:#0b5563;--acc2:#0d7a8c;--warn:#b45309;--bad:#b42318;--good:#1a7f37;--chip:#eef1f3;--shadow:0 1px 3px rgba(16,24,32,.06),0 4px 16px rgba(16,24,32,.05)}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1519;--card:#16222a;--ink:#e6eef2;--mut:#93a7b1;--line:#2a3a43;--acc:#35b6cc;--acc2:#2a93a8;--chip:#1d2e38;--shadow:none}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+*{box-sizing:border-box}body{margin:0;font:12.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 a{color:var(--acc2)}button,select,input{font:inherit;color:inherit}
-header.top{background:linear-gradient(135deg,#083c47,#0b5563 55%,#0d7a8c);color:#fff;padding:14px 16px 10px}
-header.top h1{margin:0;font-size:21px}
-header.top p{margin:3px 0 8px;font-size:13px;opacity:.9;max-width:640px}
-.toprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toprow .sp{flex:1}
-.btn{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;min-height:36px}
+header.top{background:linear-gradient(135deg,#083c47,#0b5563 55%,#0d7a8c);color:#fff;padding:10px 14px 8px}
+header.top h1{margin:0;font-size:17px}
+header.top p{margin:2px 0 6px;font-size:11.5px;opacity:.9;max-width:640px}
+.toprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.toprow .sp{flex:1}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;min-height:36px}
 .btn:hover{border-color:var(--acc2)}.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 header.top .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
-nav.tabs{position:sticky;top:0;z-index:1200;display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 8px;overflow-x:auto}
-nav.tabs button{flex:1;border:0;background:transparent;padding:9px 6px;font-size:14px;border-radius:9px;cursor:pointer;white-space:nowrap;font-weight:600;color:var(--mut);min-height:40px}
+nav.tabs{position:sticky;top:0;z-index:1200;display:flex;gap:3px;background:var(--card);border-bottom:1px solid var(--line);padding:5px 6px;overflow-x:auto}
+nav.tabs button{flex:1;border:0;background:transparent;padding:7px 5px;font-size:12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:600;color:var(--mut);min-height:38px}
 nav.tabs button.on{background:var(--acc);color:#fff}
-main{max-width:700px;margin:0 auto;padding:12px 12px 50px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:var(--shadow)}
-.card h2{margin:0 0 4px;font-size:17px}.card h3{margin:14px 0 6px;font-size:15px}
-.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.row label{font-size:13px;color:var(--mut);font-weight:600}
-select,input[type=text],input[type=search],input[type=datetime-local],input[type=date],input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:36px;max-width:100%}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:34px}
-.chip .dot{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+main{max-width:700px;margin:0 auto;padding:10px 10px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 3px;font-size:14.5px}.card h3{margin:10px 0 5px;font-size:13px}
+.sub{color:var(--mut);font-size:11.5px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.row label{font-size:11.5px;color:var(--mut);font-weight:600}
+select,input[type=text],input[type=search],input[type=datetime-local],input[type=date],input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-height:36px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 9px;cursor:pointer;font-size:11.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center;min-height:36px}
+.chip .dot{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
 .chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .chip:not(.on){opacity:.6}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-wrap:wrap}
-.seg button{border:0;background:var(--card);padding:8px 11px;cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);min-height:36px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:6px 9px;cursor:pointer;font-size:11.5px;font-weight:600;color:var(--mut);min-height:36px}
 .seg button.on{background:var(--acc);color:#fff}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:6px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 .matrix th+th,.matrix td+td{border-left:1px solid var(--line)}
 .matrix tbody tr{cursor:pointer}.matrix tbody tr:hover{background:var(--chip)}
 .matrix tr.sel{background:var(--chip);font-weight:600}
 .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .st-mut{color:var(--mut)}
-.age{font-size:11px;color:var(--mut);display:block;font-weight:400}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
-.scard{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:var(--card)}
+.age{font-size:10px;color:var(--mut);display:block;font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.scard{border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;background:var(--card)}
 .scard:hover{border-color:var(--acc2)}.scard.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.scard h4{margin:0 0 2px;font-size:14px}.scard .meta{font-size:12px;color:var(--mut)}
-.scard canvas{width:100%;height:44px;display:block;margin-top:6px}
-.kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:6px}
-canvas.chart{width:100%;height:430px;display:block;border:1px solid var(--line);border-radius:10px;touch-action:none;background:#fff}
-@media(max-width:640px){canvas.chart{height:340px}}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin:8px 0;align-items:center}
-.legend .sw{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
-.legend .box{display:inline-block;width:22px;height:12px;vertical-align:middle;margin-right:5px;border:1.5px solid}
-.readout{font-size:13px;background:var(--chip);border-radius:9px;padding:8px 11px;min-height:38px}
-details{margin:8px 0}summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:36px}
-.swatches{display:flex;flex-wrap:wrap;gap:8px}
-.swrow{display:flex;align-items:center;gap:7px;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:5px 8px}
-input[type=color]{width:38px;height:32px;border:0;background:none;padding:0;cursor:pointer}
-#map{height:560px;border-radius:12px;border:1px solid var(--line);z-index:1}
-@media(max-width:640px){#map{height:440px}}
-.pill{background:rgba(255,255,255,.94);border:2px solid #333;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:700;color:#111;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.scard h4{margin:0 0 2px;font-size:12.5px}.scard .meta{font-size:11px;color:var(--mut)}
+.scard canvas{width:100%;height:34px;display:block;margin-top:4px}
+.kv{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;margin-top:4px}
+.chartwrap{position:relative}
+canvas.chart{width:100%;height:285px;display:block;border:1px solid var(--line);border-radius:9px;touch-action:none;background:#fff}
+@media(max-width:640px){canvas.chart{height:238px}}
+/* In-graph hover readout: live values inside the plot so they can be watched
+   while looking at the whole graph. Always a light panel (series colours are
+   chosen for a light graph background); flips to the side opposite the cursor. */
+.hoverbox{position:absolute;top:8px;left:8px;z-index:5;pointer-events:none;min-width:150px;max-width:min(300px,58%);background:rgba(255,255,255,.93);color:#1a1d21;border:1px solid rgba(20,40,50,.2);border-radius:9px;padding:6px 8px;font-size:11px;line-height:1.35;box-shadow:0 2px 10px rgba(16,24,32,.18);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hoverbox.right{left:auto;right:8px}
+.hoverbox .ht{font-weight:700;font-size:11.5px;margin-bottom:3px;white-space:nowrap}
+.hoverbox .ht span{font-weight:400;color:#646b73}
+.hoverbox .hrow{display:flex;align-items:center;gap:6px}
+.hoverbox .hdot{width:8px;height:8px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
+.hoverbox .hlabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3c454d}
+.hoverbox .hval{white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 0 1px rgba(0,0,0,.18)}
+@media(max-width:640px){.hoverbox{font-size:10.5px;min-width:132px;max-width:68%}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;margin:6px 0;align-items:center}
+.legend .sw{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:4px}
+.legend .box{display:inline-block;width:18px;height:10px;vertical-align:middle;margin-right:4px;border:1.5px solid}
+.readout{font-size:11.5px;background:var(--chip);border-radius:8px;padding:6px 9px;min-height:32px}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:36px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.swrow{display:flex;align-items:center;gap:6px;font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:4px 7px}
+input[type=color]{width:32px;height:28px;border:0;background:none;padding:0;cursor:pointer}
+#map{height:460px;border-radius:10px;border:1px solid var(--line);z-index:1}
+@media(max-width:640px){#map{height:360px}}
+.pill{background:rgba(255,255,255,.94);border:2px solid #333;border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:700;color:#111;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .pill.stale{opacity:.55;border-style:dashed}.pill.eccc{border-color:#7b2d8b}
-.banner{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:10px;padding:9px 12px;font-weight:600;margin:8px 0}
+.banner{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:9px;padding:7px 10px;font-weight:600;margin:6px 0}
 @media(prefers-color-scheme:dark){.banner{background:#3a2c07;color:#fcd34d}}
-.err{background:#fee4e2;color:#7a271a;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13.5px}
+.err{background:#fee4e2;color:#7a271a;border-radius:9px;padding:7px 10px;margin:6px 0;font-size:12px}
 @media(prefers-color-scheme:dark){.err{background:#3d1512;color:#fda29b}}
-.bar-row{display:grid;grid-template-columns:minmax(110px,220px) 1fr 120px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
-.bar-track{background:var(--chip);border-radius:5px;height:16px}
-.bar-fill{height:100%;border-radius:5px;background:var(--acc2)}
-footer{color:var(--mut);font-size:12.5px;max-width:700px;margin:0 auto;padding:0 14px 40px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#102a33;color:#fff;padding:10px 16px;border-radius:10px;z-index:3000;box-shadow:0 4px 18px rgba(0,0,0,.35);font-size:14px;max-width:92vw;text-align:center}
+.bar-row{display:grid;grid-template-columns:minmax(96px,190px) 1fr 104px;gap:6px;align-items:center;font-size:11.5px;margin:2px 0}
+.bar-track{background:var(--chip);border-radius:4px;height:13px}
+.bar-fill{height:100%;border-radius:4px;background:var(--acc2)}
+footer{color:var(--mut);font-size:11px;max-width:700px;margin:0 auto;padding:0 12px 32px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#102a33;color:#fff;padding:8px 13px;border-radius:9px;z-index:3000;box-shadow:0 4px 18px rgba(0,0,0,.35);font-size:12.5px;max-width:92vw;text-align:center}
 .hidden{display:none!important}
-.gradbar{height:14px;border-radius:6px;border:1px solid var(--line);margin:4px 0}
-.gradticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
-.check{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;padding:6px 4px;cursor:pointer}
-.check input{width:19px;height:19px}
+.gradbar{height:11px;border-radius:5px;border:1px solid var(--line);margin:3px 0}
+.gradticks{display:flex;justify-content:space-between;font-size:10px;color:var(--mut)}
+.check{display:inline-flex;gap:5px;align-items:center;font-size:12px;padding:5px 3px;cursor:pointer}
+.check input{width:17px;height:17px}
 small.note{color:var(--mut)}
-.ranked{columns:2;column-gap:28px;font-size:13.5px}
+.ranked{columns:2;column-gap:22px;font-size:12px}
 @media(max-width:700px){.ranked{columns:1}}
-.ranked div{break-inside:avoid;padding:3px 0;border-bottom:1px dotted var(--line);display:flex;justify-content:space-between;gap:10px}
+.ranked div{break-inside:avoid;padding:2px 0;border-bottom:1px dotted var(--line);display:flex;justify-content:space-between;gap:8px}
 
 /* Desktop: slender centered Muse-style chat column (700px) instead of edge-to-edge stretch.
-   Mobile (<761px) keeps the full-width layout unchanged. */
+   Mobile (<761px) keeps the full-width layout, with the same compact type scale. */
 @media(min-width:761px){
- body{padding-top:24px}
+ body{padding-top:16px}
  header.top,nav.tabs,main,footer{width:min(700px,calc(100% - 48px));margin-left:auto;margin-right:auto}
- header.top{border-radius:18px;padding:20px 24px 16px;box-shadow:var(--shadow)}
- header.top h1{font-size:22px;letter-spacing:-.01em}
- nav.tabs{top:12px;margin-top:14px;border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--shadow)}
- nav.tabs button{border-radius:999px;padding:8px 6px}
- main{padding:16px 0 44px}
- .card{border-radius:16px;padding:18px 20px;margin-bottom:16px}
- footer{padding:0 4px 44px}
+ header.top{border-radius:16px;padding:14px 18px 12px;box-shadow:var(--shadow)}
+ header.top h1{font-size:18px;letter-spacing:-.01em}
+ nav.tabs{top:10px;margin-top:10px;border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+ nav.tabs button{border-radius:999px;padding:7px 5px}
+ main{padding:12px 0 36px}
+ .card{border-radius:14px;padding:12px 14px;margin-bottom:12px}
+ footer{padding:0 4px 36px}
 }
 </style>
 </head>
@@ -329,23 +345,27 @@ const OVERLAY_KINDS={fault:{label:"Fault",color:"#d92d20"},watch:{label:"Watch",
 function niceTicks(min,max,n){if(min===max){min-=1;max+=1}const span=max-min,step0=span/(n||5),mag=Math.pow(10,Math.floor(Math.log10(step0))),norm=step0/mag;const step=(norm<1.5?1:norm<3.5?2:norm<7.5?5:10)*mag;const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;const t=[];for(let v=lo;v<=hi+step/2;v+=step)t.push(Math.round(v*1e6)/1e6);return{ticks:t,lo,hi}}
 function hexLum(hex){const c=hex.replace("#","");if(c.length<6)return .5;const r=parseInt(c.slice(0,2),16)/255,g=parseInt(c.slice(2,4),16)/255,b=parseInt(c.slice(4,6),16)/255;return .2126*r+.7152*g+.0722*b}
 class Chart{
- constructor(canvas,opts){this.cv=canvas;this.o=opts||{};this.series=[];this.view=null;this.sel=this.o.selection||null;this.mode="inspect";this.hoverT=null;this.bind()}
+ constructor(canvas,opts){this.cv=canvas;this.o=opts||{};this.series=[];this.view=null;this.sel=this.o.selection||null;this.mode="inspect";this.hoverT=null;this.hoverX=null;this.bind()}
  setData(series,from,to){this.series=series;this.full=[from,to];if(!this.view||this.view[0]<from||this.view[1]>to)this.view=[from,to];this.draw()}
  bind(){
   const cv=this.cv;let drag=null;const pos=e=>{const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top,w:r.width,h:r.height}};
   const toTime=x=>{const g=this.geom;if(!g)return null;return this.view[0]+(x-g.l)/(g.r-g.l)*(this.view[1]-this.view[0])};
-  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);drag={x0:p.x,x1:p.x,t0:toTime(p.x),view:[...this.view],moved:false}});
+  // Live hover: crosshair + in-graph value panel update on hover, touch drag,
+  // and select/pan drags alike, so values are visible while viewing the graph.
+  const setHover=p=>{const t=toTime(p.x);this.hoverT=t;this.hoverX=p.x;this.draw();if(this.o.onHover)this.o.onHover(t,p.x,p.w)};
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);drag={x0:p.x,x1:p.x,t0:toTime(p.x),view:[...this.view],moved:false};setHover(p)});
   cv.addEventListener("pointermove",e=>{const p=pos(e);const t=toTime(p.x);
    if(drag&&Math.abs(p.x-drag.x0)>4){drag.moved=true;drag.x1=p.x;
-    if(this.mode==="select"){this.sel=[Math.min(drag.t0,t),Math.max(drag.t0,t)];this.draw()}
-    else if(this.mode==="pan"){const dt=(drag.x0-p.x)/(this.geom.r-this.geom.l)*(drag.view[1]-drag.view[0]);let a=drag.view[0]+dt,b=drag.view[1]+dt;if(a<this.full[0]){b+=this.full[0]-a;a=this.full[0]}if(b>this.full[1]){a-=b-this.full[1];b=this.full[1]}this.view=[a,b];this.draw()}
-    else{this.hoverT=t;this.draw();if(this.o.onHover)this.o.onHover(t)}
-   }else{this.hoverT=t;this.draw();if(this.o.onHover)this.o.onHover(t)}});
-  cv.addEventListener("pointerup",e=>{if(drag&&!drag.moved){ // tap: annotation hit-test, else set hover
-     const t=toTime(pos(e).x);const hit=this.annotationAt(t);if(hit&&this.o.onAnnotation)this.o.onAnnotation(hit);else if(this.o.onHover)this.o.onHover(t)}
-    if(drag&&drag.moved&&this.mode==="select"&&this.sel&&this.o.onSelect)this.o.onSelect(this.sel);
-    drag=null});
-  cv.addEventListener("pointerleave",()=>{this.hoverT=null;this.draw()});
+    if(this.mode==="select"){this.sel=[Math.min(drag.t0,t),Math.max(drag.t0,t)]}
+    else if(this.mode==="pan"){const dt=(drag.x0-p.x)/(this.geom.r-this.geom.l)*(drag.view[1]-drag.view[0]);let a=drag.view[0]+dt,b=drag.view[1]+dt;if(a<this.full[0]){b+=this.full[0]-a;a=this.full[0]}if(b>this.full[1]){a-=b-this.full[1];b=this.full[1]}this.view=[a,b]}
+   }
+   setHover(p)});
+  cv.addEventListener("pointerup",e=>{const p=pos(e);setHover(p); // tap/drag end: keep values on screen (touch especially)
+   if(drag&&!drag.moved){const hit=this.annotationAt(toTime(p.x));if(hit&&this.o.onAnnotation)this.o.onAnnotation(hit)}
+   if(drag&&drag.moved&&this.mode==="select"&&this.sel&&this.o.onSelect)this.o.onSelect(this.sel);
+   drag=null});
+  cv.addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return; // touch: leave values up after finger lifts
+   this.hoverT=null;this.hoverX=null;this.draw();if(this.o.onHover)this.o.onHover(null)});
   cv.addEventListener("wheel",e=>{e.preventDefault();const p=pos(e);const t=toTime(p.x);if(t===null)return;this.zoomAt(t,e.deltaY<0?0.75:1.33)},{passive:false});
   let pinch=null;
   cv.addEventListener("touchmove",e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)this.zoomAt((this.view[0]+this.view[1])/2,pinch/d);pinch=d}},{passive:false});
@@ -378,7 +398,7 @@ class Chart{
   const dark=hexLum(bg)<0.35;const ink=dark?"#e8f0f3":"#22303a",grid=dark?"rgba(255,255,255,.14)":"rgba(20,40,50,.12)";
   const{axes,normalize}=this.scales();
   const leftAxes=axes.slice(0,1),rightAxes=axes.slice(1);
-  const L=58+(leftAxes.length?6:0),R=w-14-rightAxes.length*52,T=forExport?64:16,B=h-46;
+  const L=52+(leftAxes.length?6:0),R=w-12-rightAxes.length*46,T=forExport?64:12,B=h-40;
   this.geom={l:L,r:R,t:T,b:B};
   const X=t=>L+(t-this.view[0])/(this.view[1]-this.view[0])*(R-L);
   // annotations under data
@@ -397,12 +417,12 @@ class Chart{
    for(const v of ax.ticks){const y=B-(v-ax.lo)/(ax.hi-ax.lo)*(B-T);if(align==="right"){ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke()}ctx.fillText(fmtTick(v),x,y+3.5)}
    ctx.save();ctx.translate(align==="right"?14:x+40,(T+B)/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.font="600 11.5px system-ui";ctx.fillText(ax.label,0,0);ctx.restore();ctx.font="11px system-ui"};
   leftAxes.forEach(ax=>drawAxis(ax,L-7,"right"));
-  rightAxes.forEach((ax,i)=>drawAxis(ax,R+7+i*52,"left"));
+  rightAxes.forEach((ax,i)=>drawAxis(ax,R+6+i*46,"left"));
   // x axis
   ctx.fillStyle=ink;ctx.strokeStyle=grid;const span=this.view[1]-this.view[0];
   const step=span<=36*HOUR?3*HOUR:span<=8*DAY?DAY:span<=40*DAY?7*DAY:span<=200*DAY?30*DAY:60*DAY;
   ctx.textAlign="center";const start=Math.ceil(this.view[0]/step)*step;
-  for(let t=start;t<=this.view[1];t+=step){const x=X(t);ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();ctx.fillText(span<=36*HOUR?fmtAxisH.format(t):fmtAxis.format(t),x,B+16)}
+  for(let t=start;t<=this.view[1];t+=step){const x=X(t);ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();ctx.fillText(span<=36*HOUR?fmtAxisH.format(t):fmtAxis.format(t),x,B+15)}
   ctx.font="600 11.5px system-ui";ctx.fillText("Date/time (America/Toronto)",(L+R)/2,h-8);ctx.font="11px system-ui";
   // rain reference bars hanging from top (reflected axis)
   if(this.o.rain&&this.o.rain.pts.length){
@@ -442,6 +462,12 @@ class Chart{
   }
   if(this.hoverT!==null&&this.hoverT>=this.view[0]&&this.hoverT<=this.view[1]&&!forExport){
    ctx.strokeStyle=dark?"#cbd5e1":"#64748b";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(X(this.hoverT),T);ctx.lineTo(X(this.hoverT),B);ctx.stroke();ctx.setLineDash([]);
+   for(const s of this.series){if(s.bars)continue;const n=nearestVal(s.pts,this.hoverT);if(!n)continue;
+    let y=null;
+    if(normalize){const vv=vals(s.pts,this.view[0],this.view[1]).map(p=>p[1]);if(vv.length){let mn=Math.min(...vv),mx=Math.max(...vv);if(mx===mn)mx=mn+1;y=B-((n[1]-mn)/(mx-mn))*(B-T)}}
+    else{const ax=axes.find(a=>a.param===s.param);if(ax)y=B-(n[1]-ax.lo)/(ax.hi-ax.lo)*(B-T)}
+    if(y===null||y<T-4||y>B+4)continue;
+    ctx.beginPath();ctx.arc(X(n[0]),y,3.6,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=dark?"#10181d":"#ffffff";ctx.stroke()}
   }
   if(forExport){
    ctx.fillStyle=ink;ctx.textAlign="left";ctx.font="700 17px system-ui";ctx.fillText(this.o.title||"RTWQ graph",16,26);
@@ -482,7 +508,7 @@ class GraphPanel{
   this.pk=pk;this.data={};this.rainPts=[];this.sel=null;this.bucketMin=0;
   this.renderShell();
   this.chart=new Chart(this.el.querySelector("canvas.chart"),{normalize:this.normalize,smooth:this.smooth,
-   onHover:t=>this.readout(t),onSelect:sel=>{this.sel=sel;this.stats()},
+   onHover:(t,x,w)=>this.readout(t,x,w),onSelect:sel=>{this.sel=sel;this.stats()},
    onAnnotation:a=>toast(a.title+" — "+a.text,7000)});
   this.load();
  }
@@ -500,7 +526,7 @@ class GraphPanel{
     <div class="chips">${c.stations.map(s=>`<button class="chip ${this.stationKeys.includes(s.key)?"on":""}" data-st-chip="${s.key}">${esc(s.short||s.name)}</button>`).join("")}</div>
     <small class="note">Compare: colour = parameter, line style = station. Level comparisons: check datums (e.g. Belfountain level is an elevation datum ~373.6 m, not depth).</small>
   </div>
-  <div class="row"><label>Parameters</label><span data-r="presets">${(c.presets||[]).map((p,i)=>`<button class="btn" data-preset-p="${i}">${p.dots.map(d=>`<span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${paramColor(d)};margin-right:3px"></span>`).join("")}${esc(p.label)}</button>`).join(" ")}</span></div>
+  <div class="row"><label>Parameters</label><span data-r="presets">${(c.presets||[]).map((p,i)=>`<button class="btn" data-preset-p="${i}">${p.dots.map(d=>`<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${paramColor(d)};margin-right:3px"></span>`).join("")}${esc(p.label)}</button>`).join(" ")}</span></div>
   <div class="chips" data-r="paramChips"></div>
   <div class="row">
     <span class="seg" data-r="ranges">${RANGES.map(r=>`<button data-h="${r.h}" class="${r.h===this.rangeH?"on":""}">${r.label}</button>`).join("")}</span>
@@ -519,10 +545,10 @@ class GraphPanel{
     <span class="sub" data-r="status" style="margin:0"></span>
   </div>
   <div data-r="colours"></div>
-  <canvas class="chart" aria-label="Graph"></canvas>
+  <div class="chartwrap"><canvas class="chart" aria-label="Graph"></canvas><div class="hoverbox hidden" data-r="hoverbox" aria-hidden="true"></div></div>
   <div class="legend" data-r="legend"></div>
   <div data-r="overlays"></div>
-  <div class="readout" data-r="readout">Hover or tap the graph for values. Drag in Select mode to highlight a window for statistics.</div>
+  <div class="readout" data-r="readout">Hover or tap the graph — live values appear in the panel inside the graph. Drag in Select mode to highlight a window for statistics.</div>
   <div data-r="stats"></div>`;
   const q=s=>this.el.querySelector(s),qa=s=>[...this.el.querySelectorAll(s)];
   q('[data-r="station"]').value=this.stationKeys[0]||c.stations[0].key;
@@ -610,7 +636,7 @@ class GraphPanel{
   this.chart.o.annotations=(this.cfg.annotations?this.cfg.annotations(this.stationKeys):[]);
   this.chart.o.title=sts.map(s=>s.name).join(" + ")+" — "+this.params.map(p=>PARAMS[p].label).join(", ");
   this.chart.o.normalize=this.normalize;this.chart.o.smooth=this.smooth;
-  this.series=series;
+  this.series=series;this.chart.hoverT=null;const hb=this.el.querySelector('[data-r="hoverbox"]');if(hb)hb.classList.add("hidden");
   this.chart.setData(series,this.from,this.to);
  }
  legend(){
@@ -626,15 +652,26 @@ class GraphPanel{
   const kinds=[...new Set(anns.map(a=>a.kind))];const op=pref("overlays",{master:true});
   el.innerHTML=`<div class="legend"><b>Graph overlays:</b>
    <label class="check"><input type="checkbox" data-ov="master" ${op.master!==false?"checked":""}> Show</label>
-   ${kinds.map(k=>`<label class="check"><input type="checkbox" data-ov="${k}" ${op[k]!==false?"checked":""}><span class="box" style="background:${OVERLAY_KINDS[k].color}33;border-color:${OVERLAY_KINDS[k].color};width:34px;height:16px"></span>${OVERLAY_KINDS[k].label}</label>`).join("")}
+   ${kinds.map(k=>`<label class="check"><input type="checkbox" data-ov="${k}" ${op[k]!==false?"checked":""}><span class="box" style="background:${OVERLAY_KINDS[k].color}33;border-color:${OVERLAY_KINDS[k].color};width:28px;height:13px"></span>${OVERLAY_KINDS[k].label}</label>`).join("")}
    <span class="sub" style="margin:0">Known events from the logbook (historical, labelled on graph). Tap a line/box for detail.</span></div>`;
   el.querySelectorAll("[data-ov]").forEach(cb=>cb.onchange=()=>{const o=pref("overlays",{master:true});o[cb.dataset.ov]=cb.checked;setPref("overlays",o);this.chart.draw()});
  }
- readout(t){
-  const el=this.el.querySelector('[data-r="readout"]');if(!el||!this.series)return;
-  const parts=this.series.map(s=>{const n=nearestVal(s.pts,t);return n?`<b style="color:${s.color}">${esc(s.label)}</b> ${fmtVal(n[1],s.param)} ${PARAMS[s.param].unit}`:null}).filter(Boolean);
-  let rain="";if(this.chart.o.rain){const n=nearestVal(this.rainPts,t);if(n)rain=` · <b style="color:#2563eb">Rain ref</b> ${n[1].toFixed(1)} mm/h`}
-  el.innerHTML="<b>"+fmtT.format(t)+"</b> Toronto — "+(parts.join(" · ")||"no data")+rain;
+ readout(t,x,w){
+  const el=this.el.querySelector('[data-r="readout"]'),box=this.el.querySelector('[data-r="hoverbox"]');
+  if(t===null||t===undefined){if(box)box.classList.add("hidden");return}
+  if(!el||!this.series)return;
+  const rows=this.series.map(s=>{const n=nearestVal(s.pts,t);return n?{s:s,v:n[1]}:null}).filter(Boolean);
+  let rain=null;if(this.chart.o.rain){const n=nearestVal(this.rainPts,t);if(n)rain=n[1]}
+  const parts=rows.map(r=>`<b style="color:${r.s.color}">${esc(r.s.label)}</b> ${fmtVal(r.v,r.s.param)} ${PARAMS[r.s.param].unit}`);
+  el.innerHTML="<b>"+fmtT.format(t)+"</b> Toronto — "+(parts.join(" · ")||"no data")+(rain!==null?` · <b style="color:#2563eb">Rain ref</b> ${rain.toFixed(1)} mm/h`:"");
+  if(box){ // primary readout: floating panel inside the graph, opposite the cursor
+   box.innerHTML=`<div class="ht">${fmtT.format(t)} <span>Toronto</span></div>`
+    +(rows.length?rows.map(r=>`<div class="hrow"><span class="hdot" style="background:${r.s.color}"></span><span class="hlabel">${esc(r.s.label)}</span><b class="hval" style="color:${r.s.color}">${fmtVal(r.v,r.s.param)} ${PARAMS[r.s.param].unit}</b></div>`).join(""):`<div class="hrow">no data</div>`)
+    +(rain!==null?`<div class="hrow"><span class="hdot" style="background:#2563eb"></span><span class="hlabel">Rain ref</span><b class="hval" style="color:#2563eb">${rain.toFixed(1)} mm/h</b></div>`:"");
+   const frac=(typeof x==="number"&&w)?x/w:1;
+   if(frac<0.45)box.classList.add("right");else if(frac>0.55)box.classList.remove("right");
+   box.classList.remove("hidden");
+  }
  }
  stats(){
   const el=this.el.querySelector('[data-r="stats"]');if(!el)return;
@@ -689,8 +726,8 @@ class GraphPanel{
 
 // ---------- shared page pieces ----------
 function sparkline(canvas,pts,color){
- const ctx=canvas.getContext("2d");const w=canvas.clientWidth||240,h=44;canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
- const vv=(pts||[]).filter(p=>p[1]!==null);if(vv.length<2){ctx.fillStyle="#888";ctx.font="11px system-ui";ctx.fillText("no data",4,24);return}
+ const ctx=canvas.getContext("2d");const w=canvas.clientWidth||240,h=34;canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
+ const vv=(pts||[]).filter(p=>p[1]!==null);if(vv.length<2){ctx.fillStyle="#888";ctx.font="10px system-ui";ctx.fillText("no data",4,20);return}
  const t0=vv[0][0],t1=vv[vv.length-1][0];let mn=Math.min(...vv.map(p=>p[1])),mx=Math.max(...vv.map(p=>p[1]));if(mx===mn){mx+=1;mn-=1}
  ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.beginPath();let pen=false,prevT=null;
  for(const[t,v]of vv){const x=(t-t0)/(t1-t0||1)*(w-4)+2,y=h-4-((v-mn)/(mx-mn))*(h-10);
@@ -957,7 +994,7 @@ function renderHistory(el){
    out.innerHTML=extra+`<div class="scrollx"><table><thead><tr><th>Month</th><th>Precip (mm)</th>${normalP?"<th>Normal precip</th><th>% of normal</th>":""}<th>Mean air (°C)</th>${normalT?"<th>Normal mean</th>":""}<th>Days reported</th><th>Wet days</th><th>Max day (mm)</th></tr></thead>
    <tbody>${months.map((m,i)=>`<tr><td>${MN[i]}</td><td>${m.precip===null?"—":m.precip.toFixed(1)}</td>${normalP?`<td>${normalP[i]??"—"}</td><td>${m.precip!==null&&normalP[i]?Math.round(m.precip/normalP[i]*100)+"%":"—"}</td>`:""}<td>${m.meanT===null?"—":m.meanT.toFixed(1)}</td>${normalT?`<td>${normalT[i]??"—"}</td>`:""}<td>${m.days}</td><td>${m.wet??"—"}</td><td>${m.maxDay===null||m.maxDay===undefined?"—":m.maxDay.toFixed(1)}</td></tr>`).join("")}
    <tr><td><b>Year</b></td><td><b>${months.reduce((s,m)=>s+(m.precip||0),0).toFixed(1)}</b></td>${normalP?`<td><b>${normalP.reduce((s,v)=>s+(v||0),0).toFixed(0)}</b></td><td></td>`:""}<td></td>${normalT?"<td></td>":""}<td>${months.reduce((s,m)=>s+m.days,0)}</td><td></td><td></td></tr></tbody></table></div>
-   <h3>Cumulative precipitation — ${year} vs ${year-1}</h3><canvas class="chart" data-h="cumChart" style="height:300px"></canvas>
+   <h3>Cumulative precipitation — ${year} vs ${year-1}</h3><canvas class="chart" data-h="cumChart" style="height:215px"></canvas>
    <div class="legend"><span><span class="sw" style="border-top-color:#2563eb"></span>${year}</span><span><span class="sw" style="border-top-color:#94a3b8;border-top-style:dashed"></span>${year-1} (shifted +1 year)</span></div>`;
    const ch=new Chart(out.querySelector('[data-h="cumChart"]'),{title:"Cumulative precip "+year});
    ch.setData([
@@ -1090,7 +1127,7 @@ function renderHeatBox(){
  const palPref=pref("palettes",{});const cur=palPref[ms.heat]||{name:heat.palettes[0],reverse:false};
  el.innerHTML=`<div class="row"><label>Heat map parameter: <select data-r="heat">${Object.entries(HEAT).map(([k,v])=>`<option value="${k}" ${ms.heat===k?"selected":""}>${v.label}</option>`).join("")}</select></label>
  <label>Surface source <select data-r="source"><option value="cvc" ${ms.source==="cvc"?"selected":""}>CVC only</option><option value="eccc" ${ms.source==="eccc"?"selected":""}>ECCC only</option><option value="both" ${ms.source==="both"?"selected":""}>CVC + ECCC combined</option></select></label></div>
- <div class="row"><label>Colour palette:</label><span class="chips" style="margin:0">${heat.palettes.map(p=>`<button class="chip ${cur.name===p?"on":""}" data-pal="${p}"><span style="display:inline-block;width:44px;height:12px;border-radius:4px;background:linear-gradient(90deg,${(PALETTES[p]||[]).join(",")})"></span>${p}</button>`).join("")}</span>
+ <div class="row"><label>Colour palette:</label><span class="chips" style="margin:0">${heat.palettes.map(p=>`<button class="chip ${cur.name===p?"on":""}" data-pal="${p}"><span style="display:inline-block;width:36px;height:10px;border-radius:4px;background:linear-gradient(90deg,${(PALETTES[p]||[]).join(",")})"></span>${p}</button>`).join("")}</span>
  <label class="check"><input type="checkbox" data-r="palReverse" ${cur.reverse?"checked":""}> Reverse</label></div>
  ${ms.source==="both"?'<p class="sub">Combined surface: ECCC daily values are climate days, CVC values are Toronto-window values — the two are not the same window. ECCC pills have a plum outline.</p>':""}`;
  el.querySelector('[data-r="heat"]').onchange=e=>{ms.heat=e.target.value;if(leafletMap)leafletMap.fitBounds([[43.4836,-80.2118],[43.957,-79.541]]);renderHeatBox();drawMapData()};

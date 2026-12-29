@@ -80,6 +80,17 @@ canvas.chart{width:100%;height:285px;display:block;border:1px solid var(--line);
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;margin:6px 0;align-items:center}
 .legend .sw{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:4px}
 .legend .box{display:inline-block;width:18px;height:10px;vertical-align:middle;margin-right:4px;border:1.5px solid}
+/* All-stations premade graphs: denser hover panel (13 station rows) + toggleable station legend */
+.btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hoverbox.dense{font-size:10.5px;line-height:1.3;min-width:172px;padding:5px 7px}
+@media(max-width:640px){.hoverbox.dense{font-size:10px;min-width:152px;max-width:74%}}
+.legend-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 8px;cursor:pointer;font-size:11.5px;min-height:34px;text-align:left}
+.legend-btn:hover{border-color:var(--acc2)}
+.legend-btn .sw{display:inline-block;width:18px;height:0;border-top:3px solid;flex:none}
+.legend-btn .lname{font-weight:600}
+.legend-btn .lnote{color:var(--mut);font-size:10.5px}
+.legend-btn.off{opacity:.42}
+.legend-btn.off .lname{text-decoration:line-through}
 .readout{font-size:11.5px;background:var(--chip);border-radius:8px;padding:6px 9px;min-height:32px}
 details{margin:6px 0}summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:36px}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}
@@ -382,10 +393,19 @@ class Chart{
   const axes=[];
   if(normalize){axes.push({param:"_pct",label:"% of visible range",color:"#666",lo:0,hi:100,ticks:[0,25,50,75,100]})}
   else for(const p of params.slice(0,3)){
-   let mn=Infinity,mx=-Infinity;for(const s of this.series)if(s.param===p&&!s.bars)for(const[t,v]of s.pts)if(v!==null&&t>=this.view[0]&&t<=this.view[1]){if(v<mn)mn=v;if(v>mx)mx=v}
+   let mn=Infinity,mx=-Infinity,pmn=Infinity,pmx=-Infinity;
+   for(const s of this.series)if(s.param===p&&!s.bars)for(const[t,v]of s.pts)if(v!==null&&t>=this.view[0]&&t<=this.view[1]){if(v<mn)mn=v;if(v>mx)mx=v;if(v>0){if(v<pmn)pmn=v;if(v>pmx)pmx=v}}
+   if(this.o.log&&params.length===1){ // log axis (all-stations turbidity/chloride/conductivity)
+    if(!isFinite(pmn)){pmn=0.1;pmx=10}
+    let lo=Math.pow(10,Math.floor(Math.log10(pmn))),hi=Math.pow(10,Math.ceil(Math.log10(pmx)));
+    if(hi<=lo)hi=lo*10;
+    const ticks=[];for(let e=Math.round(Math.log10(lo));e<=Math.round(Math.log10(hi));e++)for(const m of[1,2,5]){const v=m*Math.pow(10,e);if(v>=lo&&v<=hi)ticks.push(Math.round(v*1e6)/1e6)}
+    axes.push({param:p,label:PARAMS[p].label+" ("+PARAMS[p].unit+", log scale)",color:this.o.axisColor||paramColor(p),lo,hi,ticks,log:true,mn:pmn,mx:pmx});
+    continue;
+   }
    if(!isFinite(mn)){mn=0;mx=1}if(p==="precipHour")mn=Math.min(0,mn);
    const pad=(mx-mn)*0.08||1;const nt=niceTicks(mn-pad,mx+pad,5);
-   axes.push({param:p,label:PARAMS[p].label+" ("+PARAMS[p].unit+")",color:paramColor(p),lo:nt.lo,hi:nt.hi,ticks:nt.ticks,mn,mx});
+   axes.push({param:p,label:PARAMS[p].label+" ("+PARAMS[p].unit+")",color:this.o.axisColor||paramColor(p),lo:nt.lo,hi:nt.hi,ticks:nt.ticks,mn,mx});
   }
   return{axes,normalize};
  }
@@ -398,9 +418,13 @@ class Chart{
   const dark=hexLum(bg)<0.35;const ink=dark?"#e8f0f3":"#22303a",grid=dark?"rgba(255,255,255,.14)":"rgba(20,40,50,.12)";
   const{axes,normalize}=this.scales();
   const leftAxes=axes.slice(0,1),rightAxes=axes.slice(1);
-  const L=52+(leftAxes.length?6:0),R=w-12-rightAxes.length*46,T=forExport?64:12,B=h-40;
+  // Export legend wraps to extra rows (e.g. 13 stations); reserve room for them.
+  let legendRows=1;
+  if(forExport){ctx.font="12px system-ui";let lx=16;for(const s of this.series){const wd=34+ctx.measureText(s.legendLabel||s.label).width+16;if(lx+wd>w-16&&lx>16){legendRows++;lx=16}lx+=wd}}
+  const L=52+(leftAxes.length?6:0),R=w-12-rightAxes.length*46,T=forExport?64:12,B=forExport?h-64-(legendRows-1)*18:h-40;
   this.geom={l:L,r:R,t:T,b:B};
   const X=t=>L+(t-this.view[0])/(this.view[1]-this.view[0])*(R-L);
+  const yFor=(ax,v)=>ax.log?(v>0?B-(Math.log10(v)-Math.log10(ax.lo))/(Math.log10(ax.hi)-Math.log10(ax.lo))*(B-T):null):B-(v-ax.lo)/(ax.hi-ax.lo)*(B-T);
   // annotations under data
   for(const a of this.visibleAnnotations()){
    const s=Date.parse(a.start),e=a.end?Date.parse(a.end):s;if(e<this.view[0]||s>this.view[1])continue;
@@ -414,7 +438,7 @@ class Chart{
   // grid + y axes
   ctx.font="11px system-ui";ctx.lineWidth=1;
   const drawAxis=(ax,x,align)=>{ctx.fillStyle=ax.color;ctx.strokeStyle=grid;ctx.textAlign=align;
-   for(const v of ax.ticks){const y=B-(v-ax.lo)/(ax.hi-ax.lo)*(B-T);if(align==="right"){ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke()}ctx.fillText(fmtTick(v),x,y+3.5)}
+   for(const v of ax.ticks){const y=yFor(ax,v);if(y===null)continue;if(align==="right"){ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke()}ctx.fillText(fmtTick(v),x,y+3.5)}
    ctx.save();ctx.translate(align==="right"?14:x+40,(T+B)/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.font="600 11.5px system-ui";ctx.fillText(ax.label,0,0);ctx.restore();ctx.font="11px system-ui"};
   leftAxes.forEach(ax=>drawAxis(ax,L-7,"right"));
   rightAxes.forEach((ax,i)=>drawAxis(ax,R+6+i*46,"left"));
@@ -423,7 +447,7 @@ class Chart{
   const step=span<=36*HOUR?3*HOUR:span<=8*DAY?DAY:span<=40*DAY?7*DAY:span<=200*DAY?30*DAY:60*DAY;
   ctx.textAlign="center";const start=Math.ceil(this.view[0]/step)*step;
   for(let t=start;t<=this.view[1];t+=step){const x=X(t);ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();ctx.fillText(span<=36*HOUR?fmtAxisH.format(t):fmtAxis.format(t),x,B+15)}
-  ctx.font="600 11.5px system-ui";ctx.fillText("Date/time (America/Toronto)",(L+R)/2,h-8);ctx.font="11px system-ui";
+  ctx.font="600 11.5px system-ui";ctx.fillText("Date/time (America/Toronto)",(L+R)/2,forExport?B+30:h-8);ctx.font="11px system-ui";
   // rain reference bars hanging from top (reflected axis)
   if(this.o.rain&&this.o.rain.pts.length){
    const pts=vals(this.o.rain.pts,this.view[0],this.view[1]);const mx=Math.max(2,...pts.map(p=>p[1]));
@@ -445,36 +469,38 @@ class Chart{
   for(const s of this.series){if(s.bars)continue;
    const ax=axes.find(a=>a.param===s.param);let mn,mx;
    if(normalize){const vv=vals(s.pts,this.view[0],this.view[1]).map(p=>p[1]);if(!vv.length)continue;mn=Math.min(...vv);mx=Math.max(...vv);if(mx===mn)mx=mn+1}
-   const Y=v=>normalize?B-((v-mn)/(mx-mn))*(B-T):B-(v-ax.lo)/(ax.hi-ax.lo)*(B-T);
+   const Y=v=>normalize?B-((v-mn)/(mx-mn))*(B-T):yFor(ax,v);
    const pts=s.pts.filter(p=>p[0]>=this.view[0]-(this.view[1]-this.view[0])*0.02&&p[0]<=this.view[1]+(this.view[1]-this.view[0])*0.02);
-   const gaps=[];for(let i=1;i<pts.length;i++)gaps.push(pts[i][0]-pts[i-1][0]);const cad=median(gaps)||900000;
+   if(s._cad===undefined){const gaps=[];for(let i=1;i<pts.length;i++)gaps.push(pts[i][0]-pts[i-1][0]);s._cad=median(gaps)||900000}
+   const cad=s._cad;
    const lowContrast=Math.abs(hexLum(s.color)-hexLum(bg))<0.16;
    const stroke=(width,color)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(s.dash||[]);ctx.lineJoin="round";ctx.beginPath();let pen=false,prevT=null,prevXY=null;
-    for(const[t,v]of pts){if(v===null||!isFinite(v)){pen=false;prevT=t;continue}
-     const x=X(t),y=Y(v);
+    for(const[t,v]of pts){if(v===null||!isFinite(v)||(!normalize&&ax&&ax.log&&v<=0)){pen=false;prevT=t;continue} // log scale: values ≤0 have no position
+     const x=X(t),y=Y(v);if(y===null){pen=false;prevT=t;continue}
      if(!pen||(prevT!==null&&t-prevT>3*cad&&t-prevT>45*60000)){ctx.moveTo(x,y)}
      else if(this.o.smooth!==false&&prevXY){const mxp=(prevXY[0]+x)/2;ctx.quadraticCurveTo(prevXY[0],prevXY[1],mxp,(prevXY[1]+y)/2);ctx.lineTo(x,y)}
      else ctx.lineTo(x,y);
      pen=true;prevT=t;prevXY=[x,y]}
     ctx.stroke();ctx.setLineDash([])};
-   if(lowContrast)stroke(4.2,dark?"#ffffff":"#111111");
-   stroke(2,s.color);
+   if(lowContrast)stroke((s.width||2)+2.2,dark?"#ffffff":"#111111");
+   stroke(s.width||2,s.color);
   }
   if(this.hoverT!==null&&this.hoverT>=this.view[0]&&this.hoverT<=this.view[1]&&!forExport){
    ctx.strokeStyle=dark?"#cbd5e1":"#64748b";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(X(this.hoverT),T);ctx.lineTo(X(this.hoverT),B);ctx.stroke();ctx.setLineDash([]);
    for(const s of this.series){if(s.bars)continue;const n=nearestVal(s.pts,this.hoverT);if(!n)continue;
     let y=null;
     if(normalize){const vv=vals(s.pts,this.view[0],this.view[1]).map(p=>p[1]);if(vv.length){let mn=Math.min(...vv),mx=Math.max(...vv);if(mx===mn)mx=mn+1;y=B-((n[1]-mn)/(mx-mn))*(B-T)}}
-    else{const ax=axes.find(a=>a.param===s.param);if(ax)y=B-(n[1]-ax.lo)/(ax.hi-ax.lo)*(B-T)}
+    else{const ax=axes.find(a=>a.param===s.param);if(ax)y=yFor(ax,n[1])}
     if(y===null||y<T-4||y>B+4)continue;
     ctx.beginPath();ctx.arc(X(n[0]),y,3.6,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=dark?"#10181d":"#ffffff";ctx.stroke()}
   }
   if(forExport){
    ctx.fillStyle=ink;ctx.textAlign="left";ctx.font="700 17px system-ui";ctx.fillText(this.o.title||"RTWQ graph",16,26);
-   ctx.font="12.5px system-ui";ctx.fillText(fmtT.format(this.view[0])+" → "+fmtT.format(this.view[1])+" (America/Toronto)"+(normalize?" · normalized %":""),16,45);
-   let lx=16;ctx.font="12px system-ui";
-   for(const s of this.series){ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.setLineDash(s.dash||[]);ctx.beginPath();ctx.moveTo(lx,h-24);ctx.lineTo(lx+24,h-24);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ink;ctx.fillText(s.label,lx+28,h-20);lx+=34+ctx.measureText(s.label).width+16;if(lx>w-220)break}
-   ctx.textAlign="right";ctx.fillStyle=dark?"#9fb3bd":"#5c6f78";ctx.fillText("Source: CVC KiWIS / ECCC GeoMet · generated "+fmtT.format(Date.now()),w-14,h-20);
+   ctx.font="12.5px system-ui";ctx.fillText(fmtT.format(this.view[0])+" → "+fmtT.format(this.view[1])+" (America/Toronto)"+(normalize?" · normalized %":this.o.log?" · log scale":""),16,45);
+   ctx.textAlign="right";ctx.fillStyle=dark?"#9fb3bd":"#5c6f78";ctx.fillText("Source: CVC KiWIS / ECCC GeoMet · generated "+fmtT.format(Date.now()),w-14,45);
+   ctx.textAlign="left";let lx=16,ly=h-24-(legendRows-1)*18;ctx.font="12px system-ui";
+   for(const s of this.series){const wd=34+ctx.measureText(s.legendLabel||s.label).width+16;if(lx+wd>w-16&&lx>16){lx=16;ly+=18}
+    ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.setLineDash(s.dash||[]);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+24,ly);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ink;ctx.fillText(s.legendLabel||s.label,lx+28,ly+4);lx+=wd}
   }
   ctx.restore();
  }
@@ -495,6 +521,19 @@ function nearestVal(pts,t){if(!pts||!pts.length)return null;let lo=0,hi=pts.leng
 
 // ---------- reusable graph panel ----------
 const DASHES=[[],[7,4],[2,3],[10,3,2,3],[14,4,3,4],[4,4]];
+// Fixed station colours (Okabe–Ito / Tol-inspired categorical set, darkened for
+// contrast on the light graph background). One station = one colour everywhere
+// station identity is coloured: station chips, the premade All stations graphs
+// (legend/hover/stats), and any multi-station single-parameter view.
+const STATION_COLORS={
+ "erin-u1":"#0072B2","erin-d1":"#D98E00","credit-hwy10n":"#009E73","credit-cataract":"#B85C8E",
+ "credit-old-derry":"#D55E00","credit-mgcc":"#332288","belfountain":"#882255","silver":"#17877B",
+ "huttonville":"#75751C","levi":"#AA4499","fletchers":"#C1272D","sheridan":"#4C72B0","cooksville":"#8C564B"
+};
+// Premade "All stations" graphs (primary WQ graph, under Quick combos) and the
+// parameters where a log scale makes sense.
+const ALL_STATION_PRESETS=[["batt","Battery"],["chl","Chloride"],["ph","pH"],["turb","Turbidity"],["cond","Conductivity"],["do","Dissolved oxygen"],["water","Water temp"],["air","Air temp"],["level","Level"]];
+const LOG_PARAMS=["turb","chl","cond"];
 let panelSeq=0;
 class GraphPanel{
  constructor(el,cfg){
@@ -504,7 +543,7 @@ class GraphPanel{
   this.params=pref(pk+"-params",cfg.defaultParams);
   this.rangeH=pref(pk+"-range",168);
   this.normalize=pref(pk+"-norm",false);this.smooth=pref(pk+"-smooth",true);
-  this.rainKey=pref("rainRef","off");this.nep=pref(pk+"-nep",false);
+  this.rainKey=pref("rainRef","off");this.nep=pref(pk+"-nep",false);this.log=pref(pk+"-log",false);this.byStation=false;
   this.pk=pk;this.data={};this.rainPts=[];this.sel=null;this.bucketMin=0;
   this.renderShell();
   this.chart=new Chart(this.el.querySelector("canvas.chart"),{normalize:this.normalize,smooth:this.smooth,
@@ -522,16 +561,20 @@ class GraphPanel{
    <select data-r="station">${c.stations.map(s=>`<option value="${s.key}">${esc(s.name)}${s.group&&c.showGroup?" ("+esc(s.group)+")":""}</option>`).join("")}</select>
    ${c.comparePresets?c.comparePresets.map((p,i)=>`<button class="btn" data-preset-st="${i}">${esc(p.label)}</button>`).join(""):""}
   </div>
-  <div data-r="compareBox" class="${this.stationKeys.length>1?"":"hidden"}">
-    <div class="chips">${c.stations.map(s=>`<button class="chip ${this.stationKeys.includes(s.key)?"on":""}" data-st-chip="${s.key}">${esc(s.short||s.name)}</button>`).join("")}</div>
-    <small class="note">Compare: colour = parameter, line style = station. Level comparisons: check datums (e.g. Belfountain level is an elevation datum ~373.6 m, not depth).</small>
+  <div data-r="compareBox" class="${c.stationChips||this.stationKeys.length>1?"":"hidden"}">
+    ${c.stationChips?`<div class="row" style="margin-bottom:0"><label>Stations — toggle on/off</label><button class="btn" data-r="allStations">Select all stations</button><button class="btn" data-r="singleStation">Reset to single station</button><small class="note">at least one stays on</small></div>`:""}
+    <div class="chips">${c.stations.map(s=>`<button class="chip ${this.stationKeys.includes(s.key)?"on":""}" data-st-chip="${s.key}" aria-pressed="${this.stationKeys.includes(s.key)}">${c.stationChips&&STATION_COLORS[s.key]?`<span class="dot" style="background:${STATION_COLORS[s.key]}"></span>`:""}${esc(s.short||s.name)}<span data-check>${this.stationKeys.includes(s.key)?"✓":""}</span></button>`).join("")}</div>
+    <small class="note">${c.stationChips?"Several stations + one parameter: colour = station (fixed colour per station). Several parameters: colour = parameter, line style = station.":"Compare: colour = parameter, line style = station."} Level comparisons: check datums (e.g. Belfountain level is an elevation datum ~373.6 m, not depth).</small>
   </div>
-  <div class="row"><label>Parameters</label><span data-r="presets">${(c.presets||[]).map((p,i)=>`<button class="btn" data-preset-p="${i}">${p.dots.map(d=>`<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${paramColor(d)};margin-right:3px"></span>`).join("")}${esc(p.label)}</button>`).join(" ")}</span></div>
+  <div class="row"><label>Quick combos</label><span data-r="presets">${(c.presets||[]).map((p,i)=>`<button class="btn" data-preset-p="${i}">${p.dots.map(d=>`<span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${paramColor(d)};margin-right:3px"></span>`).join("")}${esc(p.label)}</button>`).join(" ")}</span></div>
+  ${c.stationChips?`<div class="row"><label>All stations:</label><span data-r="allStationPresets">${ALL_STATION_PRESETS.map(([p,l])=>`<button class="btn" data-allst-param="${p}" title="All 13 stations — ${esc(PARAMS[p].label)} (${esc(PARAMS[p].unit)}), colour by station">${esc(l)}</button>`).join(" ")}</span></div>`:""}
+  <div class="row" style="margin-bottom:0"><label>Parameters</label></div>
   <div class="chips" data-r="paramChips"></div>
   <div class="row">
     <span class="seg" data-r="ranges">${RANGES.map(r=>`<button data-h="${r.h}" class="${r.h===this.rangeH?"on":""}">${r.label}</button>`).join("")}</span>
     <label class="check"><input type="checkbox" data-r="norm" ${this.normalize?"checked":""}> Normalize %</label>
     <label class="check"><input type="checkbox" data-r="smooth" ${this.smooth?"checked":""}> Smooth lines</label>
+    ${c.stationChips?`<label class="check" data-r="logWrap"><input type="checkbox" data-r="log" ${this.log?"checked":""}> Log scale</label>`:""}
     ${c.nep?`<label class="check"><input type="checkbox" data-r="nep" ${this.nep?"checked":""}> NEP turbidity (edited)</label>`:""}
     <label>Rain reference <select data-r="rain">${RAIN_REFS.map(r=>`<option value="${r.key}" ${r.key===this.rainKey?"selected":""}>${r.label}</option>`).join("")}</select></label>
   </div>
@@ -553,13 +596,17 @@ class GraphPanel{
   const q=s=>this.el.querySelector(s),qa=s=>[...this.el.querySelectorAll(s)];
   q('[data-r="station"]').value=this.stationKeys[0]||c.stations[0].key;
   q('[data-r="station"]').onchange=e=>{this.stationKeys=[e.target.value];this.save();this.syncCompare();this.load()};
-  qa("[data-st-chip]").forEach(b=>b.onclick=()=>{const k=b.dataset.stChip;if(this.stationKeys.includes(k)){if(this.stationKeys.length>1)this.stationKeys=this.stationKeys.filter(x=>x!==k)}else this.stationKeys.push(k);this.save();this.syncCompare();this.load()});
-  qa("[data-preset-st]").forEach(b=>b.onclick=()=>{this.stationKeys=[...c.comparePresets[Number(b.dataset.presetSt)].keys];this.save();this.syncCompare();this.load()});
-  qa('[data-r="mode"] button').forEach(b=>b.onclick=()=>{qa('[data-r="mode"] button').forEach(x=>x.classList.toggle("on",x===b));if(b.dataset.m==="single")this.stationKeys=[this.stationKeys[0]];this.save();this.syncCompare();this.load()});
-  qa("[data-preset-p]").forEach(b=>b.onclick=()=>{this.params=[...c.presets[Number(b.dataset.presetP)].params];this.save();this.renderChips();this.load()});
+  qa("[data-st-chip]").forEach(b=>b.onclick=()=>this.toggleStation(b.dataset.stChip));
+  const allBtn=q('[data-r="allStations"]');if(allBtn)allBtn.onclick=()=>{this.stationKeys=this.allStationKeys();this.save();this.syncCompare();this.refreshOrLoad()};
+  const singleBtn=q('[data-r="singleStation"]');if(singleBtn)singleBtn.onclick=()=>{const sel=q('[data-r="station"]');this.stationKeys=[(sel&&sel.value)||this.stationKeys[0]||c.stations[0].key];this.save();this.syncCompare();this.refreshOrLoad()};
+  qa("[data-allst-param]").forEach(b=>b.onclick=()=>this.allStationsPreset(b.dataset.allstParam));
+  qa("[data-preset-st]").forEach(b=>b.onclick=()=>{this.stationKeys=[...c.comparePresets[Number(b.dataset.presetSt)].keys];this.save();this.syncCompare();this.refreshOrLoad()});
+  qa('[data-r="mode"] button').forEach(b=>b.onclick=()=>{if(b.dataset.m==="single")this.stationKeys=[this.stationKeys[0]];else if(this.stationKeys.length<=1)toast("Toggle another station chip on to compare stations.");this.save();this.syncCompare();this.refreshOrLoad()});
+  qa("[data-preset-p]").forEach(b=>b.onclick=()=>{this.params=[...c.presets[Number(b.dataset.presetP)].params];this.save();this.renderChips();this.refreshOrLoad()});
   qa('[data-r="ranges"] button').forEach(b=>b.onclick=()=>{this.rangeH=Number(b.dataset.h);qa('[data-r="ranges"] button').forEach(x=>x.classList.toggle("on",x===b));this.save();this.load()});
   q('[data-r="norm"]').onchange=e=>{this.normalize=e.target.checked;this.chart.o.normalize=this.normalize;this.save();this.chart.draw();this.legend()};
   q('[data-r="smooth"]').onchange=e=>{this.smooth=e.target.checked;this.chart.o.smooth=this.smooth;this.save();this.chart.draw()};
+  const logEl=q('[data-r="log"]');if(logEl)logEl.onchange=e=>{this.log=e.target.checked;this.save();this.chart.o.log=this.logActive();this.chart.draw();this.legend()};
   const nepEl=q('[data-r="nep"]');if(nepEl)nepEl.onchange=e=>{this.nep=e.target.checked;this.save();this.load()};
   q('[data-r="rain"]').onchange=e=>{this.rainKey=e.target.value;setPref("rainRef",this.rainKey);this.load()};
   qa('[data-r="modes"] button').forEach(b=>b.onclick=()=>{this.chart.mode=b.dataset.m;qa('[data-r="modes"] button').forEach(x=>x.classList.toggle("on",x===b))});
@@ -572,15 +619,55 @@ class GraphPanel{
   q('[data-r="csv"]').onclick=()=>this.exportCSV();
   this.renderChips();this.renderColours();
  }
- save(){setPref(this.pk+"-stations",this.stationKeys);setPref(this.pk+"-params",this.params);setPref(this.pk+"-range",this.rangeH);setPref(this.pk+"-norm",this.normalize);setPref(this.pk+"-smooth",this.smooth);setPref(this.pk+"-nep",this.nep)}
- syncCompare(){const box=this.el.querySelector('[data-r="compareBox"]');if(box)box.classList.toggle("hidden",this.stationKeys.length<=1);
-  this.el.querySelectorAll("[data-st-chip]").forEach(b=>b.classList.toggle("on",this.stationKeys.includes(b.dataset.stChip)));
+ save(){setPref(this.pk+"-stations",this.stationKeys);setPref(this.pk+"-params",this.params);setPref(this.pk+"-range",this.rangeH);setPref(this.pk+"-norm",this.normalize);setPref(this.pk+"-smooth",this.smooth);setPref(this.pk+"-nep",this.nep);setPref(this.pk+"-log",!!this.log)}
+ syncCompare(){const box=this.el.querySelector('[data-r="compareBox"]');if(box)box.classList.toggle("hidden",!(this.cfg.stationChips||this.stationKeys.length>1));
+  this.el.querySelectorAll("[data-st-chip]").forEach(b=>{const on=this.stationKeys.includes(b.dataset.stChip);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);const ck=b.querySelector("[data-check]");if(ck)ck.textContent=on?"✓":""});
+  this.el.querySelectorAll('[data-r="mode"] button').forEach(b=>b.classList.toggle("on",(b.dataset.m==="compare")===(this.stationKeys.length>1)));
   const sel=this.el.querySelector('[data-r="station"]');if(sel&&this.stationKeys[0])sel.value=this.stationKeys[0];this.renderChips()}
  setStation(key){this.stationKeys=[key];this.save();this.syncCompare();this.load();this.el.scrollIntoView({behavior:"smooth",block:"start"})}
  renderChips(){
   const avail=this.availParams();this.params=this.params.filter(p=>avail.includes(p));if(!this.params.length&&avail.length)this.params=[avail[0]];
   this.el.querySelector('[data-r="paramChips"]').innerHTML=avail.map(p=>`<button class="chip ${this.params.includes(p)?"on":""}" data-p="${p}"><span class="dot" style="background:${paramColor(p)}"></span>${PARAMS[p].label} (${PARAMS[p].unit})${this.params.includes(p)?" ✓":""}</button>`).join("");
-  this.el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(this.params.includes(p)){if(this.params.length>1)this.params=this.params.filter(x=>x!==p)}else this.params.push(p);this.save();this.renderChips();this.load()});
+  this.el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(this.params.includes(p)){if(this.params.length>1)this.params=this.params.filter(x=>x!==p)}else this.params.push(p);this.save();this.renderChips();this.refreshOrLoad()});
+  this.syncPremade();this.syncLog();
+ }
+ // All station keys with the current station first, so the selector (and
+ // Reset to single station) stays on the station Jan was looking at.
+ allStationKeys(){
+  const sel=this.el.querySelector('[data-r="station"]');
+  const cur=(sel&&sel.value)||this.stationKeys[0];
+  return [cur,...this.cfg.stations.map(s=>s.key).filter(k=>k!==cur)];
+ }
+ // Premade "All stations" graph: every station on, one parameter, colour by station.
+ allStationsPreset(p){
+  this.stationKeys=this.allStationKeys();this.params=[p];
+  if(this.normalize){this.normalize=false;const n=this.el.querySelector('[data-r="norm"]');if(n)n.checked=false;if(this.chart)this.chart.o.normalize=false}
+  this.save();this.syncCompare();this.refreshOrLoad();
+ }
+ syncPremade(){
+  const allOn=this.stationKeys.length===this.cfg.stations.length;
+  this.el.querySelectorAll("[data-allst-param]").forEach(b=>{const on=allOn&&this.params.length===1&&this.params[0]===b.dataset.allstParam;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ }
+ logActive(){return !!(this.log&&this.params.length===1&&LOG_PARAMS.includes(this.params[0]))}
+ syncLog(){
+  const wrap=this.el.querySelector('[data-r="logWrap"]');if(!wrap)return;
+  wrap.classList.toggle("hidden",!(this.params.length===1&&LOG_PARAMS.includes(this.params[0])));
+  const cb=this.el.querySelector('[data-r="log"]');if(cb)cb.checked=this.log;
+ }
+ toggleStation(k){
+  if(this.stationKeys.includes(k)){
+   if(this.stationKeys.length<=1){toast("At least one station stays on.");return}
+   this.stationKeys=this.stationKeys.filter(x=>x!==k);
+  }else this.stationKeys.push(k);
+  this.save();this.syncCompare();this.refreshOrLoad();
+ }
+ // Rebuild from already-loaded data when it covers the new selection (instant
+ // station toggling after a premade graph); otherwise fetch.
+ refreshOrLoad(){
+  const want=[...this.params];if(this.nep&&this.cfg.nep)want.push("nep");
+  const covered=this.from&&this.stations().every(s=>{const d=this.data[s.key];return d&&want.every(p=>p==="nep"&&!s.series.nep?true:Array.isArray(d[p]))});
+  if(covered){this.buildSeries();this.legend();this.renderOverlays();this.stats()}
+  else this.load();
  }
  renderColours(){
   const allParams=Object.keys(PARAMS);
@@ -606,7 +693,7 @@ class GraphPanel{
   try{
    if(this.rangeH<=336&&this.cfg.snapshot){
     const snap=await snapshot(this.cfg.snapshot);
-    this.data={};for(const s of this.stations()){this.data[s.key]={};for(const p of wantParams)this.data[s.key][p]=(snap.data[s.key]||{})[p]||[]}
+    this.data={};for(const s of this.stations()){this.data[s.key]={};for(const p of wantParams)this.data[s.key][p]=(snap.data[s.key]||{})[p]||[];if((snap.data[s.key]||{})._error)this.data[s.key]._error=snap.data[s.key]._error}
     this.bucketMin=0;
    }else{
     const r=await fetchSeries(this.stations(),wantParams,from,to);this.data=r.data;this.bucketMin=r.bucketMin;
@@ -622,10 +709,16 @@ class GraphPanel{
  }
  buildSeries(){
   const sts=this.stations();const multi=sts.length>1;const series=[];
+  // Several stations + a single parameter (WQ): colour by station.
+  // Otherwise colour by parameter, dash by station.
+  const byStation=multi&&this.params.length===1&&this.cfg.stationChips;
+  this.byStation=byStation;
+  this.chart.o.axisColor=byStation?"#64748b":null;
+  this.chart.o.log=this.logActive();
   sts.forEach((s,si)=>{
    for(const p of this.params){
     let pts=(this.data[s.key]||{})[p]||[];
-    series.push({label:(multi?s.name+" · ":"")+PARAMS[p].label,param:p,color:paramColor(p),dash:multi?DASHES[si%DASHES.length]:[],pts,bars:p==="precipHour",station:s.key});
+    series.push({label:(multi?s.name+" · ":"")+PARAMS[p].label,legendLabel:byStation?s.name:null,param:p,color:byStation?(STATION_COLORS[s.key]||paramColor(p)):paramColor(p),dash:multi&&!byStation?DASHES[si%DASHES.length]:[],width:byStation?1.7:2,pts,bars:p==="precipHour",station:s.key});
    }
    if(this.nep&&s.series.nep){let pts=(this.data[s.key]||{})["nep"]||[];
     // cap spiky NEP scale note handled in stats; plot as-is dashed
@@ -633,20 +726,36 @@ class GraphPanel{
   });
   const ref=RAIN_REFS.find(r=>r.key===this.rainKey);
   this.chart.o.rain=ref&&ref.tsId&&this.rainPts.length?{label:ref.label,pts:this.rainPts}:null;
-  this.chart.o.annotations=(this.cfg.annotations?this.cfg.annotations(this.stationKeys):[]);
-  this.chart.o.title=sts.map(s=>s.name).join(" + ")+" — "+this.params.map(p=>PARAMS[p].label).join(", ");
+  // Wide multi-station views: fault bands only, or annotation labels bury the lines.
+  this.chart.o.annotations=(this.cfg.annotations?this.cfg.annotations(this.stationKeys):[]).filter(a=>sts.length<=4||a.kind==="fault");
+  this.chart.o.title=(byStation&&sts.length===this.cfg.stations.length?"All stations":sts.map(s=>s.name).join(" + "))+" — "+this.params.map(p=>PARAMS[p].label).join(", ");
   this.chart.o.normalize=this.normalize;this.chart.o.smooth=this.smooth;
   this.series=series;this.chart.hoverT=null;const hb=this.el.querySelector('[data-r="hoverbox"]');if(hb)hb.classList.add("hidden");
   this.chart.setData(series,this.from,this.to);
  }
  legend(){
   const el=this.el.querySelector('[data-r="legend"]');if(!el)return;
-  el.innerHTML=(this.series||[]).map(s=>`<span><span class="sw" style="border-top-color:${s.color};${s.dash&&s.dash.length?"border-top-style:dashed":""}"></span>${esc(s.label)} (${PARAMS[s.param].unit})</span>`).join("")
+  const p=this.params[0];
+  const stationEntry=s=>{
+   const vv=vals(s.pts,this.from,this.to);const l=vv.length?{v:vv[vv.length-1][1],t:vv[vv.length-1][0]}:null;
+   const exactZero=vv.length>0&&vv.every(x=>x[1]===0);
+   const err=(this.data[s.station]||{})._error;
+   const note=!l?(err?"no data — fetch failed":"no data in window"):(exactZero?"exact zero all window":"")+(l.t<this.to-2*HOUR?(exactZero?" · ":"")+ageStr(l.t):"");
+   const name=(this.cfg.stations.find(x=>x.key===s.station)||{}).name||s.label;
+   return `<button class="legend-btn" data-legend-st="${s.station}" title="Click to toggle ${esc(name)} on/off (at least one station stays on)"><span class="sw" style="border-top-color:${s.color}"></span><span class="lname" style="color:${s.color}">${esc(name)}</span>${l?`<b style="color:${s.color}">${fmtVal(l.v,p)} ${PARAMS[p].unit}</b>`:""}${note?`<span class="lnote">${esc(note)}</span>`:""}</button>`;
+  };
+  el.innerHTML=(this.byStation
+    ?`<span class="st-mut"><b>${esc(PARAMS[p].label)} (${PARAMS[p].unit})</b> by station — latest in window, click a station to toggle it:</span>`+(this.series||[]).filter(s=>!s.nep).map(stationEntry).join("")
+    :(this.series||[]).map(s=>`<span><span class="sw" style="border-top-color:${s.color};${s.dash&&s.dash.length?"border-top-style:dashed":""}"></span>${esc(s.label)} (${PARAMS[s.param].unit})</span>`).join(""))
+   +((this.series||[]).some(s=>s.nep)?`<span><span class="sw" style="border-top-color:${paramColor("nep")};border-top-style:dashed"></span>NEP turbidity (edited) (NTU)</span>`:"")
    +(this.chart.o.rain?`<span><span class="box" style="background:rgba(37,99,235,.55);border-color:#2563eb"></span>Rain reference ${esc(this.chart.o.rain.label)} (mm/h, hanging from top)</span>`:"")
-   +(this.params.length>3&&!this.normalize?`<span class="st-mut">More than 3 parameters: normalized % scale (statistics stay in real units).</span>`:"");
+   +(this.logActive()?`<span class="st-mut">Log scale: values ≤ 0 can't be plotted and are omitted from the lines (still in statistics/CSV).</span>`:"")
+   +(this.params.length>3&&!this.normalize?`<span class="st-mut">More than 3 parameters: normalized % scale (statistics stay in real units).</span>`:"")
+   +(!this.byStation&&(this.series||[]).length>12?`<span class="st-mut">⚠ ${(this.series||[]).length} lines plotted — toggle stations or parameters off to read it.</span>`:"");
+  el.querySelectorAll("[data-legend-st]").forEach(b=>b.onclick=()=>this.toggleStation(b.dataset.legendSt));
  }
  renderOverlays(){
-  const anns=this.cfg.annotations?this.cfg.annotations(this.stationKeys):[];
+  const anns=(this.cfg.annotations?this.cfg.annotations(this.stationKeys):[]).filter(a=>this.stationKeys.length<=4||a.kind==="fault");
   const el=this.el.querySelector('[data-r="overlays"]');if(!el)return;
   if(!anns.length){el.innerHTML="";return}
   const kinds=[...new Set(anns.map(a=>a.kind))];const op=pref("overlays",{master:true});
@@ -660,13 +769,18 @@ class GraphPanel{
   const el=this.el.querySelector('[data-r="readout"]'),box=this.el.querySelector('[data-r="hoverbox"]');
   if(t===null||t===undefined){if(box)box.classList.add("hidden");return}
   if(!el||!this.series)return;
-  const rows=this.series.map(s=>{const n=nearestVal(s.pts,t);return n?{s:s,v:n[1]}:null}).filter(Boolean);
+  // All-stations (colour-by-station) view: values sorted highest first, and a
+  // station with no reading near the cursor is omitted rather than shown stale.
+  const tol=this.byStation?Math.max(45,(this.bucketMin||15)*2.5)*60000:Infinity;
+  const rows=this.series.map(s=>{const n=nearestVal(s.pts,t);return n&&Math.abs(n[0]-t)<=tol?{s:s,v:n[1]}:null}).filter(Boolean);
+  if(this.byStation)rows.sort((a,b)=>b.v-a.v);
   let rain=null;if(this.chart.o.rain){const n=nearestVal(this.rainPts,t);if(n)rain=n[1]}
-  const parts=rows.map(r=>`<b style="color:${r.s.color}">${esc(r.s.label)}</b> ${fmtVal(r.v,r.s.param)} ${PARAMS[r.s.param].unit}`);
+  const parts=rows.map(r=>`<b style="color:${r.s.color}">${esc(r.s.legendLabel||r.s.label)}</b> ${fmtVal(r.v,r.s.param)} ${PARAMS[r.s.param].unit}`);
   el.innerHTML="<b>"+fmtT.format(t)+"</b> Toronto — "+(parts.join(" · ")||"no data")+(rain!==null?` · <b style="color:#2563eb">Rain ref</b> ${rain.toFixed(1)} mm/h`:"");
   if(box){ // primary readout: floating panel inside the graph, opposite the cursor
-   box.innerHTML=`<div class="ht">${fmtT.format(t)} <span>Toronto</span></div>`
-    +(rows.length?rows.map(r=>`<div class="hrow"><span class="hdot" style="background:${r.s.color}"></span><span class="hlabel">${esc(r.s.label)}</span><b class="hval" style="color:${r.s.color}">${fmtVal(r.v,r.s.param)} ${PARAMS[r.s.param].unit}</b></div>`).join(""):`<div class="hrow">no data</div>`)
+   box.classList.toggle("dense",rows.length>6);
+   box.innerHTML=`<div class="ht">${fmtT.format(t)} <span>Toronto${this.byStation?" · "+esc(PARAMS[this.params[0]].label):""}</span></div>`
+    +(rows.length?rows.map(r=>`<div class="hrow"><span class="hdot" style="background:${r.s.color}"></span><span class="hlabel">${esc(r.s.legendLabel||r.s.label)}</span><b class="hval" style="color:${r.s.color}">${fmtVal(r.v,r.s.param)} ${PARAMS[r.s.param].unit}</b></div>`).join(""):`<div class="hrow">no data near cursor</div>`)
     +(rain!==null?`<div class="hrow"><span class="hdot" style="background:#2563eb"></span><span class="hlabel">Rain ref</span><b class="hval" style="color:#2563eb">${rain.toFixed(1)} mm/h</b></div>`:"");
    const frac=(typeof x==="number"&&w)?x/w:1;
    if(frac<0.45)box.classList.add("right");else if(frac>0.55)box.classList.remove("right");
@@ -704,7 +818,7 @@ class GraphPanel{
   el.innerHTML=`<h3>${this.sel?"Selection":"Visible window"} statistics</h3>
    <p class="sub">${fmtT.format(a)} → ${fmtT.format(b)} (America/Toronto)${this.bucketMin?" · "+this.bucketMin+"-min bucket means":""}</p>
    <div class="scrollx"><table><thead><tr><th>Series</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th><th>Latest in window</th><th>Coverage / notes</th></tr></thead>
-   <tbody>${rows.map(r=>"<tr>"+r.map((c,i)=>`<td${i===6?' style="white-space:normal;text-align:left"':""}>${esc(c)}</td>`).join("")+"</tr>").join("")}</tbody></table></div>${derived}
+   <tbody>${rows.map((r,ri)=>"<tr>"+r.map((c,i)=>`<td${i===6?' style="white-space:normal;text-align:left"':i===0&&this.byStation&&this.series[ri]?` style="color:${this.series[ri].color};font-weight:600"`:""}>${esc(c)}</td>`).join("")+"</tr>").join("")}</tbody></table></div>${derived}
    <div class="row"><button class="btn" data-r="copyStats">Copy summary</button></div>`;
   el.querySelector('[data-r="copyStats"]').onclick=async()=>{
    const txt=this.chart.o.title+"\n"+fmtT.format(a)+" → "+fmtT.format(b)+" Toronto\n"+rows.map(r=>r.join(" | ")).join("\n");
@@ -779,7 +893,7 @@ async function renderNetworkPage(network){
     {label:"Cooksville vs Sheridan",keys:["cooksville","sheridan"]},
     {label:"All four Credit",keys:["credit-hwy10n","credit-cataract","credit-old-derry","credit-mgcc"]}
   ]:null,
-  nep:network==="wq",
+  nep:network==="wq",stationChips:network==="wq",
   annotations:network==="wq"?keys=>ANNOTATIONS.filter(a=>a.station===null||keys.includes(a.station)):null
  };
  panels[network]=new GraphPanel(main.querySelector('[data-r="panel"]'),panelCfg);

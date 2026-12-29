@@ -21,7 +21,7 @@
 a{color:var(--acc2)}button,select,input{font:inherit;color:inherit}
 header.top{background:linear-gradient(135deg,#083c47,#0b5563 55%,#0d7a8c);color:#fff;padding:14px 16px 10px}
 header.top h1{margin:0;font-size:21px}
-header.top p{margin:3px 0 8px;font-size:13px;opacity:.9;max-width:960px}
+header.top p{margin:3px 0 8px;font-size:13px;opacity:.9;max-width:720px}
 .toprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toprow .sp{flex:1}
 .btn{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;min-height:36px}
 .btn:hover{border-color:var(--acc2)}.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -29,7 +29,7 @@ header.top .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(25
 nav.tabs{position:sticky;top:0;z-index:1200;display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 8px;overflow-x:auto}
 nav.tabs button{flex:1;border:0;background:transparent;padding:9px 6px;font-size:14px;border-radius:9px;cursor:pointer;white-space:nowrap;font-weight:600;color:var(--mut);min-height:40px}
 nav.tabs button.on{background:var(--acc);color:#fff}
-main{max-width:1120px;margin:0 auto;padding:12px 12px 50px}
+main{max-width:800px;margin:0 auto;padding:12px 12px 50px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:var(--shadow)}
 .card h2{margin:0 0 4px;font-size:17px}.card h3{margin:14px 0 6px;font-size:15px}
 .sub{color:var(--mut);font-size:13px;margin:0 0 10px}
@@ -80,7 +80,7 @@ input[type=color]{width:38px;height:32px;border:0;background:none;padding:0;curs
 .bar-row{display:grid;grid-template-columns:minmax(110px,220px) 1fr 120px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
 .bar-track{background:var(--chip);border-radius:5px;height:16px}
 .bar-fill{height:100%;border-radius:5px;background:var(--acc2)}
-footer{color:var(--mut);font-size:12.5px;max-width:1120px;margin:0 auto;padding:0 14px 40px}
+footer{color:var(--mut);font-size:12.5px;max-width:800px;margin:0 auto;padding:0 14px 40px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#102a33;color:#fff;padding:10px 16px;border-radius:10px;z-index:3000;box-shadow:0 4px 18px rgba(0,0,0,.35);font-size:14px;max-width:92vw;text-align:center}
 .hidden{display:none!important}
 .gradbar{height:14px;border-radius:6px;border:1px solid var(--line);margin:4px 0}
@@ -92,11 +92,11 @@ small.note{color:var(--mut)}
 @media(max-width:700px){.ranked{columns:1}}
 .ranked div{break-inside:avoid;padding:3px 0;border-bottom:1px dotted var(--line);display:flex;justify-content:space-between;gap:10px}
 
-/* Desktop: centered Muse-style column instead of edge-to-edge stretch.
+/* Desktop: slender centered Muse-style chat column (800px) instead of edge-to-edge stretch.
    Mobile (<761px) keeps the full-width layout unchanged. */
 @media(min-width:761px){
  body{padding-top:24px}
- header.top,nav.tabs,main,footer{width:min(1120px,calc(100% - 48px));margin-left:auto;margin-right:auto}
+ header.top,nav.tabs,main,footer{width:min(800px,calc(100% - 48px));margin-left:auto;margin-right:auto}
  header.top{border-radius:18px;padding:20px 24px 16px;box-shadow:var(--shadow)}
  header.top h1{font-size:22px;letter-spacing:-.01em}
  nav.tabs{top:12px;margin-top:14px;border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--shadow)}
